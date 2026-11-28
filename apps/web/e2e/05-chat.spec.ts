@@ -107,17 +107,24 @@ test.describe("Chat — o que o lojista vê", () => {
   });
 
   test("avisa quando o fluxo é cortado antes do evento final", async ({ page }) => {
-    await asMerchant(page, (route) =>
-      route.fulfill({
+    const keys: (string | undefined)[] = [];
+    await asMerchant(page, (route) => {
+      keys.push(route.request().headers()["idempotency-key"]);
+      return route.fulfill({
         status: 200,
         contentType: "text/event-stream",
         body: sse([["agent_step", { node: "supervisor" }]]),
-      }),
-    );
+      });
+    });
     await ask(page, "Qual a taxa do débito?");
 
-    await expect(visibleAlert(page)).toContainText(/interrompida/i);
+    // Antes de avisar, a tela reenvia o mesmo pedido duas vezes (esperas de 1 s e 2 s).
+    await expect(page.getByText("A conexão caiu. Tentando de novo…")).toBeVisible();
+    await expect(visibleAlert(page)).toContainText(/interrompida/i, { timeout: 15_000 });
     await expect(page.getByLabel(/^mensagem/i)).toBeEnabled();
+    expect(keys).toHaveLength(3);
+    expect(keys[0]).toMatch(/^[0-9a-f-]{32,36}$/);
+    expect(new Set(keys).size).toBe(1);
   });
 
   test("avisa quando a API responde com erro", async ({ page }) => {

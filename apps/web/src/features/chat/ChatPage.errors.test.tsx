@@ -20,8 +20,8 @@ function renderPage() {
   return render(
     <MemoryRouter initialEntries={["/chat"]}>
       <Routes>
-        <Route path="/chat" element={<ChatPage />} />
-        <Route path="/chat/:id" element={<ChatPage />} />
+        <Route path="/chat" element={<ChatPage reconnectDelaysMs={[0, 0]} />} />
+        <Route path="/chat/:id" element={<ChatPage reconnectDelaysMs={[0, 0]} />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -78,6 +78,8 @@ describe("ChatPage: falhas do fluxo nunca ficam em silêncio", () => {
     });
     await ask("qual a taxa do débito?");
     expect(await screen.findByRole("alert")).toHaveTextContent(/interrompida/i);
+    // Antes de avisar, a tela tentou de novo duas vezes (o mesmo pedido, a mesma chave).
+    expect(streamPostMock).toHaveBeenCalledTimes(3);
   });
 
   it("avisa quando a API responde com erro", async () => {

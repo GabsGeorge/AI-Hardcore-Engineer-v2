@@ -46,6 +46,7 @@ describe("ChatPage", () => {
       expect.objectContaining({ message: "oi" }),
       expect.anything(),
       expect.anything(),
+      { idempotencyKey: expect.stringMatching(/^[0-9a-f-]{32,36}$/) },
     );
   });
 });

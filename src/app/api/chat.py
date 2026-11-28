@@ -2,8 +2,11 @@
 → owned conversation (404) → graph. The message is PII-masked here, before it reaches the graph
 state, so raw PII is never persisted in checkpoints (constitution X)."""
 
+import asyncio
+import contextlib
 import json
 import time
+from collections.abc import AsyncIterator
 from typing import Any, get_args
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -14,7 +17,14 @@ from langgraph.types import Overwrite
 from sse_starlette.sse import EventSourceResponse
 
 from app.api.auth import CurrentUser, current_user
-from app.api.limits import check_rate_limit, idempotency_get_or_claim, idempotency_store
+from app.api.limits import (
+    check_rate_limit,
+    idempotency_begin,
+    idempotency_get_or_claim,
+    idempotency_release,
+    idempotency_store,
+    idempotency_wait,
+)
 from app.api.schemas import ChatRequest, ChatResponse, GuardrailsResult, HandoffRef, RouteNode
 from app.api.token_stream import TokenStream
 from app.core.config import get_settings
@@ -23,6 +33,7 @@ from app.db import repo
 from app.db.pool import get_pool
 from app.graph.state import current_results
 from app.guardrails.pii import mask
+from app.observability.logging import get_logger
 from app.observability.metrics import CHAT_FIRST_TOKEN, CHAT_TURN_LATENCY
 from app.ops.online_eval import schedule_score_turn
 
@@ -266,24 +277,71 @@ async def chat(
     return response
 
 
+# Turns of `/v1/chat/stream` that are still running. A turn is a task of its own, not part of the
+# HTTP response: when the merchant's connection drops, the turn still finishes, is recorded once
+# and leaves its response under the Idempotency-Key for the request that reconnects.
+_TURNS: set[asyncio.Task[None]] = set()
+_STREAM_END = None  # queue marker: the turn has nothing more to send
+
+
+def _sse(event: str, data: Any) -> dict[str, str]:
+    return {"event": event, "data": json.dumps(data)}
+
+
+def _stream_error(trace_id: str) -> dict[str, str]:
+    """The `error` event of contracts/events.md: same body as an HTTP 500, no exception text."""
+    error = {"code": "internal_error", "message": "Unexpected error."}
+    return _sse("error", {"error": error, "trace_id": trace_id})
+
+
+async def wait_for_stream_turns(max_wait: float = 30.0) -> None:
+    """Waits for the turns still running (shutdown, and tests that drop a connection); what is
+    left after ``max_wait`` seconds is cancelled."""
+    pending = list(_TURNS)
+    if not pending:
+        return
+    _, late = await asyncio.wait(pending, timeout=max_wait)
+    for task in late:
+        task.cancel()
+    if late:
+        await asyncio.gather(*late, return_exceptions=True)
+
+
 @router.post("/v1/chat/stream")
 async def chat_stream(
-    body: ChatRequest, request: Request, user: CurrentUser = Depends(current_user)
+    body: ChatRequest,
+    request: Request,
+    user: CurrentUser = Depends(current_user),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
 ) -> EventSourceResponse:
     """SSE variant of /v1/chat: agent_step per node, the answer text as it is generated (token),
-    handoff, then done with the verified response (contracts/events.md)."""
+    handoff, then done with the verified response (contracts/events.md).
+
+    With an ``Idempotency-Key`` the request can be sent again after the connection drops: the
+    turn runs once, and the repeated request gets the `done` of the first one (waiting for it
+    when it is still running) instead of a second run and a duplicated message."""
     trace_id: str = request.state.trace_id
     started = time.perf_counter()
     _require_chat_identity(user)
     await _reject_foreign_user_id(body, user, request, trace_id)
     await check_rate_limit(request, user.id)
-    graph = _graph_or_503(request)
-    conversation_id = await repo.get_or_create_conversation(
-        get_pool(), user.id, body.conversation_id
-    )
+    body_dict = body.model_dump(mode="json", exclude_none=True)
+    found, cached = await idempotency_begin(request, user.id, idempotency_key, body_dict)
+    if found == "replay":
+        return EventSourceResponse(_replay(cached))
+    if found == "running" and idempotency_key is not None:
+        return EventSourceResponse(_await_first_run(request, user.id, idempotency_key, trace_id))
+    try:
+        graph = _graph_or_503(request)
+        conversation_id = await repo.get_or_create_conversation(
+            get_pool(), user.id, body.conversation_id
+        )
+    except BaseException:
+        await idempotency_release(request, user.id, idempotency_key)
+        raise
     config = graph_config(user.id, conversation_id, trace_id, user.role)
 
-    async def _generator() -> Any:
+    async def _events() -> AsyncIterator[dict[str, str]]:
         seen: set[str] = set()
         # With token streaming on, the turn is also read in "messages" mode: the chunks of every
         # model call, of which TokenStream forwards only the answer text (masked, held back).
@@ -300,14 +358,14 @@ async def chat_stream(
                     if first and event["event"] == "token":
                         first = False
                         CHAT_FIRST_TOKEN.observe(time.perf_counter() - started)
-                    yield {"event": event["event"], "data": json.dumps(event["data"])}
+                    yield _sse(event["event"], event["data"])
                 continue
             if tokens is not None:
                 tokens.observe_update(item)
             for node in item:
                 if node not in seen:
                     seen.add(node)
-                    yield {"event": "agent_step", "data": json.dumps({"node": node})}
+                    yield _sse("agent_step", {"node": node})
         # Read the reduced state from the checkpoint: stream updates are per-node deltas and
         # merging them by hand would drop the accumulated results/route of earlier nodes.
         snapshot = await graph.aget_state(config)
@@ -315,14 +373,56 @@ async def chat_stream(
         if any(task.interrupts for task in snapshot.tasks):
             row = await _reflect_open_handoff(state, user.id, conversation_id)
             if row is not None:
-                yield {
-                    "event": "handoff",
-                    "data": json.dumps({"status": "awaiting_human", "ticket_id": str(row["id"])}),
-                }
+                yield _sse("handoff", {"status": "awaiting_human", "ticket_id": str(row["id"])})
         response = build_response(state, conversation_id, trace_id)
         await _record_turn(state, user.id, conversation_id, response)
+        payload = response.model_dump(mode="json")
+        await idempotency_store(request, user.id, idempotency_key, body_dict, payload)
         _schedule_eval(body.message, response, state)
         CHAT_TURN_LATENCY.labels("/v1/chat/stream").observe(time.perf_counter() - started)
-        yield {"event": "done", "data": json.dumps(response.model_dump(mode="json"))}
+        yield _sse("done", payload)
 
-    return EventSourceResponse(_generator())
+    queue: asyncio.Queue[dict[str, str] | None] = asyncio.Queue()
+
+    async def _turn() -> None:
+        try:
+            async for event in _events():
+                queue.put_nowait(event)
+        except BaseException as exc:
+            # The key is given up so the same request can run again; the stream says it failed.
+            with contextlib.suppress(Exception):
+                await asyncio.shield(idempotency_release(request, user.id, idempotency_key))
+            queue.put_nowait(_stream_error(trace_id))
+            if not isinstance(exc, Exception):
+                raise  # cancelled (shutdown): let the task end as cancelled
+            get_logger().error("chat_stream_turn_failed", error=type(exc).__name__)
+        finally:
+            queue.put_nowait(_STREAM_END)
+
+    task = asyncio.create_task(_turn())
+    _TURNS.add(task)
+    task.add_done_callback(_TURNS.discard)
+
+    async def _forward() -> AsyncIterator[dict[str, str]]:
+        # Cancelled when the client disconnects; the turn keeps running in its own task.
+        while (event := await queue.get()) is not _STREAM_END:
+            yield event
+
+    return EventSourceResponse(_forward())
+
+
+async def _replay(response: dict[str, Any] | None) -> AsyncIterator[dict[str, str]]:
+    """The turn already finished: its response again, without running anything."""
+    yield _sse("done", response)
+
+
+async def _await_first_run(
+    request: Request, user_id: str, key: str, trace_id: str
+) -> AsyncIterator[dict[str, str]]:
+    """The first request with this key is still running (its connection dropped, or the client
+    reconnected early): wait for its response and send it as this stream's `done`."""
+    response = await idempotency_wait(request, user_id, key)
+    if response is None:
+        yield _stream_error(trace_id)
+        return
+    yield _sse("done", response)
