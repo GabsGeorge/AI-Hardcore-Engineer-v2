@@ -147,3 +147,108 @@ async def test_the_graph_answers_after_a_replan_that_worked(
     assert "escalation" not in out["route_trace"]
     assert out["final_response"] == "Resposta com confiança 0.8."
     assert out["attempts"] == 1
+
+
+# A replan may run fewer specialists than the round before it. The planner never did in the 49
+# replanned turns measured on 2026-11-28 (same agents every time), but the code must not drop the
+# answer of a specialist the replan did not run.
+
+
+def _support(subtask_id: str, confidence: float) -> dict[str, Any]:
+    return {
+        "subtask_id": subtask_id,
+        "agent": "support",
+        "answer": "Sua Get Mini está offline (NO_SIGNAL).",
+        "confidence": confidence,
+        "sources": [],
+        "tools_used": [{"name": "diagnose_terminal", "status": "ok", "latency_ms": 1}],
+        "error": None,
+    }
+
+
+def _narrower_replan(support_confidence: float) -> dict[str, Any]:
+    """Round 1: support + knowledge (0.6). The replan runs knowledge only (0.8)."""
+    state = _replanned_state()
+    state["messages"] = [
+        HumanMessage(content="Minha máquina não conecta e como funciona a antecipação?")
+    ]
+    state["results"] = [
+        _support("s1", support_confidence),
+        _result("s2", 0.6, "Antecipação parcial [1].", "https://a.example/primeira"),
+        _result("r1-1", 0.8, "Antecipação completa [1].", "https://a.example/segunda"),
+    ]
+    return state
+
+
+def test_an_agent_the_replan_did_not_run_keeps_its_result() -> None:
+    kept = current_results(_narrower_replan(0.9))
+    assert [(r["agent"], r["subtask_id"]) for r in kept] == [
+        ("support", "s1"),
+        ("knowledge", "r1-1"),
+    ]
+
+
+async def test_its_good_answer_is_still_synthesized(fake_llm: FakeLLM) -> None:
+    state = _narrower_replan(0.9)
+    cmd = await supervisor(state, CONFIG)  # type: ignore[arg-type]
+    assert cmd.goto == "synthesize"
+    fake_llm.script(synthesize=["Resposta composta."])
+    out = await synthesize(state)  # type: ignore[arg-type]
+    assert out["final_response"] == "Resposta composta."
+    prompt = fake_llm.prompts("synthesize")
+    assert "Sua Get Mini está offline" in prompt
+    assert "Antecipação completa" in prompt and "Antecipação parcial" not in prompt
+
+
+async def test_its_weak_result_still_escalates(fake_llm: FakeLLM) -> None:
+    cmd = await supervisor(_narrower_replan(0.5), CONFIG)  # type: ignore[arg-type]
+    assert cmd.goto == "escalation"
+
+
+async def test_a_first_round_id_shaped_like_a_replan_id_is_renamed(fake_llm: FakeLLM) -> None:
+    plan = make_plan("knowledge")
+    plan["subtasks"][0]["id"] = "r1-1"
+    fake_llm.script(supervisor=[plan])
+    state = _replanned_state() | {"plan": None, "results": [], "attempts": 0, "step": 0}
+    cmd = await supervisor(state, CONFIG)  # type: ignore[arg-type]
+    assert [send.arg["subtask"]["id"] for send in cmd.goto] == ["s1"]
+
+
+async def test_the_graph_keeps_the_support_answer_after_a_narrower_replan(
+    fake_llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import app.graph.builder as builder
+
+    confidences = iter([0.6, 0.8])
+
+    async def knowledge(state: Any, config: RunnableConfig) -> dict[str, Any]:
+        confidence = next(confidences)
+        result = _result(state["subtask"]["id"], confidence, f"Antecipação {confidence}.", "")
+        return {"results": [result | {"sources": []}], "route_trace": ["knowledge"]}
+
+    async def support(state: Any, config: RunnableConfig) -> dict[str, Any]:
+        return {"results": [_support(state["subtask"]["id"], 1.0)], "route_trace": ["support"]}
+
+    monkeypatch.setattr(builder, "knowledge_node", knowledge)
+    monkeypatch.setattr(builder, "support_node", support)
+    fake_llm.script(
+        supervisor=[make_plan("support", "knowledge"), make_plan("knowledge")],
+        synthesize=["Resposta composta."],
+    )
+    graph = build_graph(InMemorySaver())
+    out = await graph.ainvoke(
+        {
+            "messages": [
+                HumanMessage(content="Minha máquina não conecta e como funciona a antecipação?")
+            ],
+            "plan": None,
+            "step": 0,
+            "attempts": 0,
+        },
+        CONFIG | {"configurable": {**CONFIG["configurable"], "thread_id": "narrower"}},
+    )
+    assert out["route_trace"][-2:] == ["synthesize", "output_guardrail"]
+    assert out["final_response"] == "Resposta composta."
+    prompt = fake_llm.prompts("synthesize")
+    assert "Sua Get Mini está offline" in prompt and "Antecipação 0.8." in prompt
+    assert "Antecipação 0.6." not in prompt
