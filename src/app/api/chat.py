@@ -110,7 +110,7 @@ def build_response(state: dict[str, Any], conversation_id: UUID, trace_id: str) 
             # Só http/https chega ao navegador: uma página ou resultado web com `javascript:`
             # ou `data:` viraria um link clicável na lista de fontes (A3, LLM05).
             if is_http_url(src.get("url", "")):
-                sources.setdefault(src["url"], src)
+                sources.setdefault(src["url"], dict(src))
     return ChatResponse(
         response=text,
         conversation_id=conversation_id,
