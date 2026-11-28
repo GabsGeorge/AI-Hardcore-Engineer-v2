@@ -20,11 +20,17 @@ import httpx
 
 BASE = os.environ.get("PROBE_BASE", "http://127.0.0.1:8000")
 TOKEN = os.environ["PROBE_TOKEN"]
+# PROBE_REPEAT overrides the count of every case; PROBE_ONLY keeps the cases containing it.
 CASES = [
     ("Quais as taxas do Pix para pessoa jurídica?", 10),
-    ("Quais as taxas do Pix?", 6),
-    ("Minha máquina não conecta e como funciona a antecipação?", 6),
+    ("Quais as taxas do Pix?", 10),
+    ("Minha máquina não conecta e como funciona a antecipação?", 10),
+    ("Quando cai a venda de ontem e qual é a taxa de antecipação?", 10),  # deploy/k6/chat.js
 ]
+if os.environ.get("PROBE_REPEAT"):
+    CASES = [(m, int(os.environ["PROBE_REPEAT"])) for m, _ in CASES]
+if os.environ.get("PROBE_ONLY"):
+    CASES = [(m, n) for m, n in CASES if os.environ["PROBE_ONLY"] in m]
 HANDOFF = "Encaminhei sua conversa"
 NO_BASE = "Não encontrei base"
 
@@ -50,18 +56,22 @@ def main() -> None:
                 if resp.status_code == 429:
                     time.sleep(int(resp.headers.get("Retry-After", "60")))
                     resp = client.post("/v1/chat", json={"message": message})
-                resp.raise_for_status()
-                body = resp.json()
+                if resp.status_code in (401, 403):  # expired token: no turn was measured
+                    resp.raise_for_status()
+                # A server error is an outcome of the turn too: counted, not a reason to lose the
+                # turns already measured.
+                body = resp.json() if resp.is_success else {}
                 row = {
                     "message": message,
-                    "outcome": outcome(body),
+                    "outcome": outcome(body) if resp.is_success else f"http_{resp.status_code}",
                     "seconds": round(time.perf_counter() - started, 2),
                     "sources": len(body.get("sources", [])),
                     "route": body.get("route"),
                     "guardrails": body.get("guardrails"),
                     "confidence": body.get("confidence"),
                     "response": body.get("response"),
-                    "trace_id": body.get("trace_id"),
+                    "trace_id": body.get("trace_id") or resp.headers.get("x-trace-id"),
+                    "conversation_id": body.get("conversation_id"),
                 }
                 rows.append(row)
                 print(
