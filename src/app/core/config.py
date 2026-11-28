@@ -86,6 +86,9 @@ class Settings(BaseSettings):
     # `/v1/chat/stream` sends the answer text while it is generated (`token` events). False
     # keeps the stream to steps + final answer only.
     chat_stream_tokens: bool = True
+    # Verified knowledge answers are reused for this long (app/agents/answer_cache.py); 0 turns
+    # the cache off. The evals that measure the model's variance run with it off.
+    answer_cache_ttl_seconds: int = Field(3600, ge=0)
 
     seed_reference_date: date | None = None
 

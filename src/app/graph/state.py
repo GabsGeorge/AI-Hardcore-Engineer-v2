@@ -48,6 +48,10 @@ class AgentResult(TypedDict):
     # Texto das passagens que o modelo de resposta viu (chunks KB / snippets web). Uso interno
     # da checagem de grounding (REQ-GR-04); nunca exposto em `sources`, que é contrato da API.
     evidence: NotRequired[list[str]]
+    # Verified-answer cache (app/agents/answer_cache.py): the key of this knowledge question, and
+    # whether the result was read from the cache instead of searched and written in this turn.
+    cache_key: NotRequired[str]
+    cached: NotRequired[bool]
 
 
 class Escalation(TypedDict):

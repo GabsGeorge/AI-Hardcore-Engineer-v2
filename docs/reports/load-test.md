@@ -56,6 +56,79 @@ Thresholds de bloqueio (ver `deploy/k6/chat.js`):
   `deploy/grafana/dashboards/operational.json` mostra a mesma distribuição pelo histograma
   `getnet_http_request_duration_seconds`.
 
+## Run de 2026-11-28 (cache de respostas de conhecimento já verificadas)
+
+Mesmo cenário (20 VUs × 5 min, `gpt-4o-mini` em todos os papéis, pool de 30), duas corridas no
+mesmo dia e na mesma máquina: a **base** é o código da `main` (`ceb2df6`), sem cache; a outra é o
+mesmo código com o cache (`src/app/agents/answer_cache.py`), **começando vazio**.
+
+| Cenário | corrida | média | mediana | p90 | p95 | alvo |
+|---|---|---|---|---|---|---|
+| simples | base | 10,0 s | 8,5 s | 16,3 s | **19,8 s** | < 8 s ❌ |
+| simples | com cache | 4,9 s | 4,1 s | 4,9 s | **6,0 s** | < 8 s ✅ |
+| composto | base | 15,8 s | 16,2 s | 20,0 s | **21,8 s** | < 15 s ❌ |
+| composto | com cache | 14,4 s | 13,0 s | 18,9 s | **23,0 s** | < 15 s ❌ |
+| erros HTTP | base / com cache | | | | **0/482** / **0/721** | < 1 % ✅ |
+
+Saídas: [load-2026-11-28-baseline.txt](data/load-2026-11-28-baseline.txt) e
+[load-2026-11-28-answer-cache-cold.txt](data/load-2026-11-28-answer-cache-cold.txt); tempo por
+etapa em [stages-2026-11-28-baseline.json](data/stages-2026-11-28-baseline.json) e
+[stages-2026-11-28-answer-cache-cold.json](data/stages-2026-11-28-answer-cache-cold.json).
+
+**O que o cache faz.** Quando o guardrail de saída aprova uma resposta, o resultado da
+especialista de conhecimento que a sustentou (texto, fontes, passagens) fica guardado no Redis
+por `ANSWER_CACHE_TTL_SECONDS` (1 h). O próximo turno que planejar a mesma pergunta de
+conhecimento, no mesmo idioma, usa esse resultado em vez de reescrever a busca, buscar e
+escrever de novo. Classificador de entrada, plano, suporte, síntese e guardrail de saída
+(inclusive a checagem de grounding) rodam em todo turno. Na média da corrida, a etapa de
+conhecimento caiu de 4,4 s para 1,2 s; as outras mudaram no máximo 0,15 s.
+
+**Como ler esses números (o que eles não provam).**
+
+- **O cenário favorece o cache.** O k6 sorteia entre 6 perguntas fixas, então 610 dos 721 turnos
+  (85%) usaram uma resposta guardada. Com perguntas que se repetem menos o ganho é menor; para
+  uma pergunta nova, o turno custa o mesmo que na base.
+- **É uma corrida só.** A repetição planejada (cache já preenchido) ficou inválida: o crédito da
+  conta da OpenAI acabou no meio dela (`insufficient_quota`), e a saída foi descartada. O p95
+  simples de 6,0 s não foi reproduzido.
+- **O composto continua acima da meta**, e o REQ-REL-04 segue não atendido. As duas perguntas
+  compostas do cenário terminam do mesmo jeito na base e com o cache (tabela abaixo): uma é
+  encaminhada a um atendente depois de um replanejamento, a outra é trocada pelo verificador de
+  saída. O cache encurta a etapa de conhecimento, mas não o segundo ciclo do supervisor.
+
+**Como cada turno terminou** (lido dos checkpoints por `evals/load_outcomes.py`, sem chamar
+modelo; [base](data/outcomes-2026-11-28-baseline.json),
+[com cache](data/outcomes-2026-11-28-answer-cache-cold.json)):
+
+| Pergunta | base | com cache |
+|---|---|---|
+| Como funciona a antecipação? | 78 de 78 respondidas | 140 de 140 |
+| Como gero um link de pagamento? | 89 de 89 | 126 de 126 |
+| O que é a Get Smart? | 77 de 77 | 137 de 137 |
+| Quais as taxas do Pix? | 77 de 91 (11 encaminhadas, 3 trocadas; 35 com replanejamento) | 115 de 115 (1 com replanejamento) |
+| Minha máquina não conecta e como funciona a antecipação? | 0 de 73 (todas trocadas) | 0 de 109 (todas trocadas) |
+| Quando cai a venda de ontem e qual é a taxa de antecipação? | 0 de 74 (todas encaminhadas) | 0 de 94 (todas encaminhadas) |
+
+- **"Quais as taxas do Pix?"** deixou de variar: a primeira resposta aprovada passa a valer
+  também para a pergunta da primeira tentativa, então os turnos seguintes não repetem a rodada
+  fraca nem o replanejamento.
+- **"Minha máquina não conecta…" é trocada em todos os turnos, já na base.** Os usuários do
+  teste de carga (`k6user01`..`20`) não têm maquininha cadastrada: o suporte responde "não
+  encontrei maquininha cadastrada", a síntese junta isso com a antecipação, e o verificador
+  recusa a síntese. Nos logs da api da corrida com cache, as 111 recusas registradas são todas
+  de respostas com dado de conta, com motivos como "the claim about the terminal not being
+  connected is unsupported"; os logs da corrida de base não foram guardados. Com o `cliente1988`, que tem
+  maquininhas, a mesma pergunta foi respondida em 6 de 10 turnos
+  ([chat-repeat-2026-11-28-after.json](data/chat-repeat-2026-11-28-after.json)). O cenário
+  composto do k6 mede, portanto, dois turnos que nunca terminam em resposta.
+
+**Uma regra corrigida no meio da medição.** A primeira versão descartava a resposta guardada
+sempre que o verificador recusava um turno que a usou. A síntese recusada acima esvaziava a
+entrada de "como funciona a antecipação" que os turnos simples usavam: 68 descartes, p95 simples
+de 10,2 s ([load-2026-11-28-answer-cache-before-drop-fix.txt](data/load-2026-11-28-answer-cache-before-drop-fix.txt)).
+Agora a entrada só é descartada quando a resposta recusada é a própria resposta guardada (turno
+com uma resposta só). Na corrida final não houve descarte.
+
 ## Run de 2026-11-27 (busca em paralelo, consultas do plano, evidência alinhada)
 
 Mesmo cenário (20 VUs × 5 min, `gpt-4o-mini` em todos os papéis, pool de 30), no código final do

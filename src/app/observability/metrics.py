@@ -58,6 +58,11 @@ CHAT_FIRST_TOKEN = Histogram(
     "Time from the request to the first answer text sent on /v1/chat/stream.",
     buckets=(0.5, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30),
 )
+# hit / miss: a knowledge subtask found (or not) a verified answer; store: an answer verified in
+# this turn was kept; drop: the grounding check refused a reply built on a cached answer.
+ANSWER_CACHE = Counter(
+    "getnet_answer_cache_total", "Verified knowledge answer cache.", labelnames=("outcome",)
+)
 ONLINE_EVAL_SCORE = Histogram(
     "getnet_online_eval_score",
     "LLM-as-judge: faithfulness e relevance amostrados em produção (0-1).",

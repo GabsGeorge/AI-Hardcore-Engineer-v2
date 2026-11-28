@@ -159,6 +159,10 @@ async def main() -> None:
             )
         else:
             report = await ingest_sources(pool)
+            # The pages changed: answers verified against the old ones are not reused.
+            from app.agents import answer_cache
+
+            get_logger().info("answer_cache_cleared", entries=await answer_cache.clear())
             # Download the ~150 MB reranker here, into the shared models-cache volume, so no
             # request waits on it (block review finding 2). With SKIP_RERANKER=1 (the compose
             # default) the api never loads it, so the download is skipped too.

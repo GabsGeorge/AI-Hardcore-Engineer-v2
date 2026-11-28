@@ -15,6 +15,7 @@ from typing import Any, Literal
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
+from app.agents import answer_cache
 from app.core.llm import get_model
 from app.core.prompts import load_prompt
 from app.graph.state import AgentState, current_results
@@ -220,10 +221,11 @@ async def output_guardrail(state: AgentState) -> dict[str, Any]:
         if r.get("agent") == "support" and not r.get("error") and r.get("evidence")
     ]
     blocked = False
+    grounded: bool | None = None
     if knowledge_with_sources and not rewritten:
         if _has_unsupported_negative(masked_final, knowledge_with_sources):
             get_logger().info("output_grounding_verdict", trigger="negative_claim")
-            grounded: bool | None = False
+            grounded = False
         else:
             grounded = await _check_grounding(
                 masked_final, knowledge_with_sources + account_data, _last_question(messages)
@@ -231,6 +233,26 @@ async def output_guardrail(state: AgentState) -> dict[str, Any]:
         if grounded is False:
             masked_final = _UNGROUNDED.get(language, _UNGROUNDED["pt"])
             blocked = True
+
+    # Verified-answer cache: a knowledge result is kept only when the grounding check said yes to
+    # the reply built on it. A cached one is dropped when the refused reply is that answer itself;
+    # the refusal of a synthesis of several answers is about the text written in this turn. With
+    # a drop on any refusal, one compound question that the verifier always refuses emptied the
+    # entry the simple turns used (docs/reports/load-test.md, run of 2026-11-28: 68 drops).
+    if blocked:
+        if sum(1 for r in results if not r.get("error") and r.get("answer")) == 1:
+            await answer_cache.settle(knowledge_with_sources, verified=False)
+    elif grounded is True:
+        current = {id(r) for r in results}
+        await answer_cache.settle(
+            knowledge_with_sources,
+            verified=True,
+            superseded=[
+                r
+                for r in state.get("results") or []
+                if r.get("agent") == "knowledge" and id(r) not in current
+            ],
+        )
 
     flag: Flag
     if blocked:

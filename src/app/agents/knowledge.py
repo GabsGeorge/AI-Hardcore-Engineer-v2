@@ -18,6 +18,7 @@ from langchain_core.runnables import RunnableConfig
 from langchain_core.runnables.config import ensure_config, merge_configs
 from pydantic import BaseModel, Field
 
+from app.agents import answer_cache
 from app.agents.common import call_tool, make_result
 from app.core.config import get_settings
 from app.core.llm import get_model
@@ -265,6 +266,21 @@ async def knowledge_node(state: SpecialistInput, config: RunnableConfig) -> dict
     question = subtask["query"]
     language = state["language"]
     fixed = language if language in NOT_FOUND else "en"
+    # A verified answer to this same question (answer_cache): no search and no model call. The
+    # turn's guardrails still run on it, with the cached passages as evidence.
+    cache_key = answer_cache.key_for(question, language)
+    entry = await answer_cache.lookup(cache_key) if cache_key else None
+    if entry is not None:
+        hit = make_result(
+            subtask,
+            "knowledge",
+            answer=entry["answer"],
+            confidence=entry["confidence"],
+            sources=entry["sources"],
+            evidence=entry.get("evidence") or [],
+        )
+        hit["cache_key"], hit["cached"] = str(cache_key), True
+        return {"results": [hit], "route_trace": ["knowledge"], "tokens_used": 0}
     answer_prompt, rewrite_prompt = _prompts()
     answer_system = answer_prompt.replace("{language}", language)
 
@@ -345,6 +361,9 @@ async def knowledge_node(state: SpecialistInput, config: RunnableConfig) -> dict
             error=error,
             evidence=evidence or [],
         )
+        if cache_key:
+            # Stored only after the output guardrail verifies the reply (answer_cache.settle).
+            result["cache_key"] = cache_key
         return {"results": [result], "route_trace": ["knowledge"], "tokens_used": tokens}
 
     # Perguntas publicas (clima, cambio) sempre via web_search: a KB tem so conteudo Getnet,

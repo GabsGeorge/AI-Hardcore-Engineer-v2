@@ -20,6 +20,9 @@ os.environ.setdefault("EVAL_SAMPLE_RATE", "0")  # no background judge calls in t
 # ran while the db_pool fixture TRUNCATEd the same tables, and Postgres aborted one of them
 # with a deadlock (CI run 46086014672). tests/integration/test_sla.py calls run_tick itself.
 os.environ.setdefault("SCHEDULER_ENABLED", "0")
+# The suite scripts every model call of a turn; a verified answer reused from Redis would skip
+# them. tests/integration/test_answer_cache.py turns the cache on for its own tests.
+os.environ.setdefault("ANSWER_CACHE_TTL_SECONDS", "0")
 os.environ.setdefault("SESSION_SECRET", secrets.token_hex(32))
 os.environ.setdefault("PASSWORD_PEPPER", secrets.token_hex(32))
 os.environ.setdefault("SMTP_URL", "smtp://mailpit:1025")  # mocked in unit tests
