@@ -277,7 +277,7 @@ fonte com link; perguntar "quero falar com um humano" e ver o status mudar.
 - [x] T055 [P] [US2] XSS: `tests/security/test_chat_render.py` — resposta do grafo contendo
       `<script>` chega ao front como texto (`textContent` igual ao original; `innerHTML` do
       container de mensagens não ganha novas tags). [FR-012]
-- [ ] T056 [P] [US2] Streaming: `tests/integration/test_chat_stream_mergeback.py` *(2026-11-28: teste escrito — `tests/integration/test_chat_stream_mergeback.py`, `xfail(strict=True)`: um reenvio com a mesma `Idempotency-Key` ainda abre outra conversa; a reconexão do POST não está implementada, docs/limitations.md §6)* — refaz a
+- [x] T056 [P] [US2] Streaming: `tests/integration/test_chat_stream_mergeback.py` *(2026-11-28: implementado — o `/v1/chat/stream` aceita `Idempotency-Key`, o turno termina mesmo se a conexão cair e o reenvio recebe o `done` da primeira tentativa; a SPA reenvia sozinha com a mesma chave. 7 testes de integração, 13 Vitest e 1 E2E contra a stack real em `apps/web/e2e/02-chat.spec.ts`)* — refaz a
       sessão (dropa `EventSource`), reconecta, confere que não há mensagem duplicada
       (dedup por `trace_id`). [FR-013]
 

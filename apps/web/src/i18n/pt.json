@@ -51,6 +51,7 @@
     "send": "Enviar",
     "thinking": "Pensando…",
     "verifying": "Verificando a resposta nas fontes…",
+    "reconnecting": "A conexão caiu. Tentando de novo…",
     "sources": "Fontes",
     "rateLimited": "Muitas mensagens em pouco tempo. Aguarde {{seconds}} s antes de enviar de novo.",
     "errors": {

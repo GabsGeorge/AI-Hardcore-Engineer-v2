@@ -183,3 +183,27 @@ describe("streamPost: parser do fluxo (C3)", () => {
     expect(onDone).toHaveBeenCalled();
   });
 });
+
+describe("streamPost: Idempotency-Key (T056)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  async function headersSent(options?: { idempotencyKey?: string }): Promise<Headers> {
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) =>
+        new Response("event: done\ndata: {}\n\n", { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await streamPost("/v1/chat/stream", {}, {}, new AbortController().signal, options);
+    return fetchMock.mock.calls[0]![1]!.headers as Headers;
+  }
+
+  it("manda a chave no cabeçalho quando recebe uma", async () => {
+    const headers = await headersSent({ idempotencyKey: "chave-do-turno-1" });
+    expect(headers.get("Idempotency-Key")).toBe("chave-do-turno-1");
+  });
+
+  it("sem chave o cabeçalho não vai", async () => {
+    const headers = await headersSent();
+    expect(headers.has("Idempotency-Key")).toBe(false);
+  });
+});
