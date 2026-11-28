@@ -8,11 +8,11 @@ passam por um fluxo de handoff com retomada humana. **Toda operação roda via `
 na própria máquina — não há dependência de Python ou `make` no host.**
 
 > **Status**: spec **001** (multi-agent) com as 180 tasks fechadas e spec **002-web-ui** com
-> 104 de 105; a aberta (T056, reenvio do fluxo sem duplicar) tem o teste escrito, marcado como
-> falha esperada até a reconexão existir ([docs/limitations.md](docs/limitations.md) §6 e §7).
-> Testes: **802** no backend (pytest: 430 de unidade, 59 de contrato, 186 de integração, 107 de
-> segurança, 20 de repositório/infra; 798 passam, 3 são pulados e 1 é a falha esperada da T056),
-> **135** no frontend (Vitest) e **26** E2E (Playwright: 22 contra a stack real e 4 com a api
+> as 105 fechadas (a última, T056, reenvio do fluxo sem duplicar, em 2026-11-28:
+> [docs/limitations.md](docs/limitations.md) §6).
+> Testes: **808** no backend (pytest: 430 de unidade, 59 de contrato, 192 de integração, 107 de
+> segurança, 20 de repositório/infra; 805 passam e 3 são pulados),
+> **148** no frontend (Vitest) e **27** E2E (Playwright: 17 contra a stack real e 10 com a api
 > simulada no navegador; mais 6 visuais
 > pulados por padrão). Os 21 cenários do golden set também rodam no CI, com o modelo roteirizado.
 > Golden set com LLM real: rota exata em **100%** nas 3 passagens de 2026-11-28, acima do gate de
@@ -102,11 +102,11 @@ teste consegue chamar a OpenAI ou o site da Getnet por acidente.
 |---|---|---|---|
 | Unidade | regras puras: `decide` do supervisor, máscara de PII, heurísticas do guardrail, chunking, RRF, checagem do eval, canal de eventos | 430 | `tests/unit/` |
 | Contrato | formato de `/v1/chat` e `/v1/chat/stream`, idempotência, validação, fuzz de payload | 59 | `tests/contract/` |
-| Integração do grafo | grafo, Postgres e Redis reais, com **LLM fake determinístico** | 186 | `tests/integration/` |
+| Integração do grafo | grafo, Postgres e Redis reais, com **LLM fake determinístico** | 192 | `tests/integration/` |
 | Segurança | IDOR, CSRF, RBAC, injeção direta/indireta/identidade, PII em logs e spans, limites | 107 | `tests/security/` |
 | Repositório/infra | Dockerfile, compose, observabilidade, coerência docs ↔ código, sem stubs, nginx | 20 | `tests/*.py` |
-| Frontend | componentes e hooks da SPA (Vitest + Testing Library) | 135 | `apps/web/src/**/*.test.ts(x)` |
-| E2E da UI | navegador contra a stack real (web, api, Postgres, Redis, Mailpit); só o LLM roteirizado. Os 4 de falha de carregamento simulam as respostas da api no navegador | 26 | `apps/web/e2e/` |
+| Frontend | componentes e hooks da SPA (Vitest + Testing Library) | 148 | `apps/web/src/**/*.test.ts(x)` |
+| E2E da UI | navegador contra a stack real (web, api, Postgres, Redis, Mailpit), só com o LLM roteirizado: 17 testes. Outros 10 (`05-chat` e `08-load-errors`) simulam as respostas da api no navegador | 27 | `apps/web/e2e/` |
 | Eval com LLM real | golden set de 21 cenários, 3 passagens, rota exata | manual | [docs/reports/eval.md](docs/reports/eval.md) |
 
 **Por que fakes** ([ADR 0006](docs/adr/0006-llm-fake-em-ci.md)): o modelo real não é
@@ -327,7 +327,9 @@ grounding só vale na resposta final
 ([contrato](specs/001-multi-agent-support/contracts/events.md)). Com o modelo real, em pergunta
 de conhecimento, o primeiro texto apareceu em 4,6 s (mediana de 12 turnos) e a resposta
 verificada em 8,1 s ([docs/limitations.md](docs/limitations.md) §11).
-`CHAT_STREAM_TOKENS=false` desliga.
+`CHAT_STREAM_TOKENS=false` desliga. Se a conexão cai no meio, a tela reenvia o mesmo pedido
+com a mesma `Idempotency-Key`: o turno roda uma vez no servidor e a mensagem não duplica
+([docs/limitations.md](docs/limitations.md) §6).
 
 `OPENAI_MODEL_CHECKS` (vazio por padrão) troca o modelo das checagens curtas (classificador de
 entrada, verificador de saída, reescrita da busca), todas ou só as de `OPENAI_MODEL_CHECKS_ROLES`.
@@ -496,7 +498,7 @@ jornada por perfil em [apps/web/PRODUCT.md](apps/web/PRODUCT.md).
   tracing com Tempo, métricas e dashboards no Grafana, avaliação online, k6, CI com gates
   (lint, tipos, testes, E2E, gitleaks, Trivy).
 - **O que não está entregue ou não atinge a meta**: p95 sob carga acima do SLO (16,5 s / 21,7 s),
-  recall@5 de 0,702 no conjunto de calibração (holdout: 0,967) e o reenvio do fluxo sem duplicar (T056) — lista completa em
+  e recall@5 de 0,702 no conjunto de calibração (holdout: 0,967) — lista completa em
   [docs/limitations.md](docs/limitations.md).
 
 ---
@@ -681,7 +683,8 @@ docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm tests
   legítimas da suíte (0 de 32 do QA independente na sonda); um follow-up com documento diferente
   do turno anterior e sem "meu" ainda pode ser barrado. Libera a pergunta se o LLM falhar
   (fail-open, compensado pela identidade só no token e pelo guardrail de saída).
-- Circuit breaker por processo; o reenvio do fluxo do chat sem duplicar (T056) não existe.
+- Circuit breaker por processo. A reconexão do fluxo do chat entrega só a resposta final, sem
+  retomar o rascunho ([docs/limitations.md](docs/limitations.md) §6).
 - Latência com o modelo real acima do SLO: com 20 usuários, p95 de 16,5 s (simples) e 21,7 s
   (composto) e média de 9,4 s em 2026-11-27 (antes: 17,8 s / 28,0 s, média 10,5 s; e 25,4 s /
   30,6 s, média 16,1 s, sem o pool de 30 conexões).

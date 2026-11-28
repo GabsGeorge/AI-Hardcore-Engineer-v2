@@ -81,17 +81,29 @@ a quebrar a CI. A lista é curta por desenho.
   ligar por variável (`INPUT_GUARD_FAIL_CLOSED=1`) para não derrubar o atendimento quando o
   provedor do LLM oscila. Custo: indisponibilidade do LLM vira indisponibilidade do chat.
 
-## 6. Canais SSE sem reconexão manual
+## 6. Reconexão dos canais SSE: o que ela cobre e o que não cobre
 
-- **Onde**: `apps/web/src/lib/sse.ts`.
-- **O que**: o POST do chat (`/v1/chat/stream`) não reconecta: se o fluxo cai, a tela avisa
-  "resposta interrompida" e o lojista reenvia; não há desduplicação por `trace_id` entre
-  tentativas (T056 desmarcada). O canal de eventos da conversa usa a reconexão nativa do
-  `EventSource`; quando o navegador desiste (HTTP 401/403/404/429), o canal fica fechado até o
-  lojista recarregar a conversa.
-- **Evolução**: retomar o POST por `trace_id` exigiria guardar o resultado do turno no servidor
-  (o `Idempotency-Key` já faz isso para `/v1/chat`). O teste do comportamento esperado já existe
-  e falha de propósito até lá: `tests/integration/test_chat_stream_mergeback.py` (§7).
+- **Onde**: `src/app/api/chat.py` (`chat_stream`), `src/app/api/limits.py`,
+  `apps/web/src/features/chat/ChatPage.tsx`, `apps/web/src/lib/sse.ts`.
+- **O POST do chat reconecta (T056, 2026-11-28)**: cada envio leva uma `Idempotency-Key`. Se o
+  fluxo cai sem `done`, ou a api está fora do ar atrás do proxy (502, 503, 504), a tela avisa "A
+  conexão caiu. Tentando de novo…" e reenvia o mesmo pedido com a mesma chave, depois de 1 s e
+  de 2 s. No servidor o turno é uma tarefa própria: termina e grava a resposta mesmo que o
+  cliente tenha ido embora. O reenvio recebe o `done` da primeira tentativa (espera por ela, se
+  ainda estiver rodando), então a pergunta e a resposta ficam uma vez na conversa.
+- **O que a reconexão não faz**:
+  - não retoma o texto do rascunho: quem reconecta recebe só o `done` (o rascunho some na queda
+    e a resposta verificada aparece inteira);
+  - depois de três tentativas sem resposta, a tela mostra "resposta interrompida" e para. Se o
+    lojista digitar a pergunta de novo, é um envio novo, com outra chave; a resposta do primeiro
+    turno, se ele terminou, está no histórico;
+  - um turno que falhou no servidor (evento `error`) não é repetido sozinho: a chave é liberada
+    e a tela mostra o erro;
+  - a espera pela primeira tentativa vale enquanto a reserva da chave existe (120 s). A resposta
+    guardada vale 24 h, no Redis; sem Redis não há replay;
+  - a mesma chave com outra mensagem é recusada com 409 (`idempotency_conflict`).
+- **Canal de eventos da conversa**: usa a reconexão nativa do `EventSource`; quando o navegador
+  desiste (HTTP 401/403/404/429), o canal fica fechado até o lojista recarregar a conversa.
 - **Canal aberto depois da resposta do operador** (corrigido em 2026-11-27): o reply retoma o
   grafo (grava a resposta) e só depois resolve o ticket. O canal guardava as respostas que já
   existiam ao abrir e só mandava `final_message` para as novas, então um canal aberto ou reaberto
@@ -124,7 +136,7 @@ a quebrar a CI. A lista é curta por desenho.
   ouvinte por processo que distribui aos canais), mantendo a ordem `final_message` antes de
   `handoff_update`, que hoje vem da leitura em sequência.
 
-## 7. Testes planejados: um que ainda falha de propósito
+## 7. Testes planejados: todos escritos, nenhum com falha esperada
 
 A auditoria de 2026-11-24 tinha desmarcado em `specs/*/tasks.md` as tasks cujo teste não existia.
 Em 2026-11-28 todas ganharam teste: métricas e spans de auth (T035), contrato de `/v1/auth/*`
@@ -133,10 +145,10 @@ senha (T040), chat E2E com login e api reais (T054) e os roteiros dos 21 cenári
 (T126). Dois achados viraram correção: o reset gastava o link quando a senha nova era fraca, e o
 contrato não documentava os 422 que a API devolve para corpo inválido.
 
-- **O que fica**: T056 (reenviar o turno depois de o fluxo cair não pode duplicar a mensagem) tem
-  o teste escrito, mas marcado `xfail(strict=True)`, porque a reconexão do POST não existe (§6):
-  hoje o reenvio abre outra conversa. Quando o replay for implementado, o teste passa, o `strict`
-  acusa e a marca sai junto com esta entrada.
+- **T056** (reenviar o turno depois de o fluxo cair não pode duplicar a mensagem) ficou com o
+  teste marcado `xfail(strict=True)` até a reconexão do POST existir. Ela foi implementada em
+  2026-11-28 (§6) e a marca saiu: `tests/integration/test_chat_stream_mergeback.py` tem 7 testes,
+  todos passando, e a suíte não tem mais nenhuma falha esperada.
 
 ## 8. Golden set: o cenário do Pix (1 falha em 13 em 2026-11-28)
 

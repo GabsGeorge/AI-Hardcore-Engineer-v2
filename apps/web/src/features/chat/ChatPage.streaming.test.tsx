@@ -20,8 +20,8 @@ function renderPage() {
   return render(
     <MemoryRouter initialEntries={["/chat"]}>
       <Routes>
-        <Route path="/chat" element={<ChatPage />} />
-        <Route path="/chat/:id" element={<ChatPage />} />
+        <Route path="/chat" element={<ChatPage reconnectDelaysMs={[0, 0]} />} />
+        <Route path="/chat/:id" element={<ChatPage reconnectDelaysMs={[0, 0]} />} />
       </Routes>
     </MemoryRouter>,
   );

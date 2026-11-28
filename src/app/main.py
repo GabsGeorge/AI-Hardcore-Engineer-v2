@@ -43,8 +43,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Aquece o cross-encoder em background APENAS quando SKIP_RERANKER nao esta setado.
     # Em maquinas apertadas (ex.: 8GB RAM) o FlashRank + numpy inflam a api para alem do
     # mem_limit e o kernel mata o container (OOM 137). SKIP_RERANKER=1 deixa o retriever
-    # cair direto no fallback RRF (ver retriever.search), que ainda devolve fontes
-    # ordenadas por BM25 + densa com score 0.85.
+    # cair direto no fallback do rerank (ver retriever.search): a busca densa com corte por
+    # passagem.
     import os
 
     if os.environ.get("SKIP_RERANKER", "").lower() not in ("1", "true", "yes"):
@@ -70,6 +70,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             app.state.scheduler_task.cancel()
             with contextlib.suppress(asyncio.CancelledError, Exception):
                 await app.state.scheduler_task
+        # Turns whose client already left still finish and record their answer.
+        await chat.wait_for_stream_turns()
         await app.state.redis.aclose()
         await close_pool()
 

@@ -66,6 +66,55 @@ test("lojista entra, pergunta dos recebimentos e vê a resposta com os dados da 
   await expect(page.getByRole("log").getByText(answered ?? "")).toBeVisible();
 });
 
+test("a conexão cai antes da resposta: a tela reconecta e a mensagem não duplica (T056)", async ({
+  browser,
+}) => {
+  const page = await signIn(browser, MERCHANT);
+  await page.goto("/chat");
+
+  // A primeira resposta do chat nunca chega ao navegador: o servidor recebe o pedido e roda o
+  // turno, e a conexão é derrubada. As tentativas seguintes passam direto.
+  const keys: (string | undefined)[] = [];
+  await page.route("**/v1/chat/stream", async (route) => {
+    keys.push(route.request().headers()["idempotency-key"]);
+    if (keys.length === 1) {
+      await route.fetch();
+      await route.abort("connectionreset");
+      return;
+    }
+    await route.continue();
+  });
+
+  const question = `Quando caem meus recebimentos? (e2e reconexão ${Date.now().toString(36)})`;
+  await ask(page, question);
+
+  const log = page.getByRole("log");
+  await expect(page.getByText("A conexão caiu. Tentando de novo…")).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(log.getByText(ANSWER)).toBeVisible({ timeout: 30_000 });
+  // Uma pergunta e uma resposta na tela, sem aviso de erro.
+  await expect(log.getByText(question)).toHaveCount(1);
+  await expect(log.getByText(ANSWER)).toHaveCount(1);
+  await expect(visibleAlert(page)).toHaveCount(0);
+  await expect(page.getByLabel(/^mensagem/i)).toBeEnabled();
+  // O reenvio foi o mesmo pedido, com a mesma chave.
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toMatch(/^[0-9a-f-]{32,36}$/);
+  expect(keys[1]).toBe(keys[0]);
+
+  // No servidor o turno rodou uma vez: uma conversa no histórico e, dentro dela, a pergunta e a
+  // resposta uma vez cada.
+  await page.getByRole("link", { name: /^histórico$/i }).click();
+  const conversations = page.getByRole("link").filter({ hasText: question });
+  await expect(conversations).toHaveCount(1);
+  await conversations.click();
+  await expect(page).toHaveURL(/\/chat\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("log").getByText(question)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("log").getByText(question)).toHaveCount(1);
+  await expect(page.getByRole("log").getByText(ANSWER)).toHaveCount(1);
+});
+
 test("pergunta sem base na documentação vai para um atendente, sem inventar resposta", async ({
   browser,
 }) => {

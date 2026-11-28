@@ -44,7 +44,9 @@ paths:
     post:
       summary: Mesma operação de /v1/chat com Server-Sent Events (P2)
       operationId: postChatStream
-      x-requirements: [REQ-API-07]
+      x-requirements: [REQ-API-07, REQ-API-06]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -54,12 +56,15 @@ paths:
         '200':
           description: >
             Stream `text/event-stream` com eventos `agent_step`, `token` e `done`
-            (ver contracts/events.md). `done` carrega um ChatResponse completo.
+            (ver contracts/events.md). `done` carrega um ChatResponse completo; em falha do
+            turno, `error` vem no lugar. Um pedido repetido com a mesma `Idempotency-Key` recebe
+            o `done` do primeiro, sem rodar o turno de novo.
           content:
             text/event-stream:
               schema: { type: string }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationError' }
         '429': { $ref: '#/components/responses/RateLimited' }
 

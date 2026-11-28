@@ -11,7 +11,7 @@ mesmo Bearer token das rotas REST.
 | `token` | `{text: string}` | 0..n, antes do `done`: pedaço seguinte do texto da resposta enquanto ela é gerada |
 | `token_reset` | `{}` | 0..n: a resposta em geração foi descartada (replanejamento); o cliente limpa o rascunho |
 | `done` | `ChatResponse` completo (openapi.yaml) | exatamente 1, sempre o último |
-| `error` | `Error` (openapi.yaml) | substitui `done` em falha |
+| `error` | `Error` (openapi.yaml) | substitui `done` em falha: o turno quebrou no servidor (`internal_error`, sem o texto da exceção) |
 
 **`token` é um rascunho, `done` é a resposta.** Os `token` saem antes de o guardrail de saída
 rodar, então o cliente os mostra como texto ainda não verificado e, ao receber `done`, exibe
@@ -31,6 +31,22 @@ descartado. Regras do servidor (`src/app/api/token_stream.py`):
   mesma função usada na resposta final, antes de enviar;
 - o fim do texto não é enviado em `token` (fica retido): o `done` sempre traz a resposta inteira;
 - `CHAT_STREAM_TOKENS=false` desliga os `token` e mantém o resto do fluxo.
+
+**Reconexão sem duplicar (`Idempotency-Key`).** O cabeçalho é opcional e tem as mesmas regras do
+`/v1/chat` (8 a 128 caracteres, por usuário, 24 h). Com ele, o cliente pode reenviar o mesmo
+pedido depois de perder a conexão:
+
+- o turno roda uma vez. Ele é uma tarefa do servidor, não da conexão: termina e grava a resposta
+  mesmo que o cliente desconecte;
+- reenvio depois que o turno terminou: o fluxo traz só o `done`, igual ao da primeira tentativa
+  (mesmos `conversation_id` e `trace_id`);
+- reenvio com o turno ainda rodando: o fluxo espera e traz o `done` quando ele termina, sem
+  `agent_step` nem `token`;
+- se o turno falhou, a chave é liberada: o fluxo que esperava recebe `error`, e um novo pedido
+  com a mesma chave roda de novo;
+- mesma chave com outro corpo: HTTP 409 `idempotency_conflict`, antes de qualquer evento.
+
+Sem o cabeçalho, cada pedido é um turno novo.
 
 ## `GET /v1/conversations/{id}/events`
 

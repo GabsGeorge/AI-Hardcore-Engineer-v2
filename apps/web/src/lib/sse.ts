@@ -2,9 +2,11 @@
  * Minimal SSE client used by the chat screen.
  *
  *  - `streamPost` reads the POST stream of `/v1/chat/stream` with `fetch` (EventSource is
- *    GET-only and we need the CSRF header + JSON body). It never reconnects: a failed turn is
- *    reported to the caller, which shows the error to the merchant. An HTTP error becomes an
- *    `SseHttpError` carrying the status and, on 429, the `Retry-After` seconds.
+ *    GET-only and we need the CSRF header + JSON body). It makes one attempt: a failed turn is
+ *    reported to the caller. With `idempotencyKey` the caller may send the same request again
+ *    after a drop (the chat does): the server runs the turn once and answers the repeat with
+ *    the first result. An HTTP error becomes an `SseHttpError` carrying the status and, on 429,
+ *    the `Retry-After` seconds.
  *  - `openGetStream` listens to `/v1/conversations/{id}/events` with the browser's EventSource.
  *    Reconnection is the browser's own: when the connection drops or the server closes the
  *    channel (it does so every ~60 s by design), EventSource reopens it by itself. Every server
@@ -51,11 +53,15 @@ export async function streamPost(
   body: unknown,
   handlers: SseHandlers,
   signal: AbortSignal,
+  options: { idempotencyKey?: string } = {},
 ): Promise<void> {
   const headers = new Headers({
     Accept: "text/event-stream",
     "Content-Type": "application/json",
   });
+  if (options.idempotencyKey !== undefined) {
+    headers.set("Idempotency-Key", options.idempotencyKey);
+  }
   const csrf = readCsrfCookie();
   if (csrf !== null) {
     headers.set("X-CSRF-Token", csrf);
