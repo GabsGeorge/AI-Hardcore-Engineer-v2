@@ -78,12 +78,14 @@ def _tokens(events: list[tuple[str, Any]]) -> str:
     return draft
 
 
-def _knowledge_scripts(text: str, grounded: dict[str, Any] = GROUNDED) -> dict[str, list[Any]]:
+def _knowledge_scripts(
+    text: str, grounded: dict[str, Any] = GROUNDED, cited: tuple[int, ...] = (1,)
+) -> dict[str, list[Any]]:
     return {
         "input_guard": [SAFE],
         "supervisor": [make_plan("knowledge", query=QUESTION)],
         "knowledge_rewrite": [rewrite()],
-        "knowledge": [answer(text, 0.9, (1,))],
+        "knowledge": [answer(text, 0.9, cited)],
         "output_guard": [grounded],
     }
 
@@ -112,6 +114,33 @@ async def test_knowledge_answer_streams_as_text_before_done(
     # Only the answer: nothing of the JSON envelope, the plan, the classifier or the verifier.
     for leaked in ("confidence", "cited", "subtasks", "classification", "reply_supported", "{"):
         assert leaked not in draft
+
+
+async def test_draft_shows_the_citation_numbers_of_the_final_answer(
+    stream_client: httpx.AsyncClient,
+    stream_llm: StreamingFakeLLM,
+    auth_headers: dict[str, dict[str, str]],
+    db_pool: Pool,
+) -> None:
+    # A second page: the specialist reads two numbered passages and cites only the second one.
+    # The final answer lists one source, so its marker is [1]; the draft must say [1] too.
+    await add_document(
+        db_pool,
+        "https://site.getnet.com.br/antecipacao-prazos/",
+        "Prazos da antecipação",
+        "pt",
+        [(QUESTION, "O valor antecipado cai na conta no mesmo dia útil do pedido.")],
+    )
+    text = f"{LONG}O valor cai no mesmo dia útil [2]. {LONG * 2}"
+    stream_llm.script(**_knowledge_scripts(text, cited=(2,)))
+    events = await _ask(stream_client, auth_headers["cliente1988"])
+    done = events[-1][1]
+    assert "mesmo dia útil [1]." in done["response"] and "[2]" not in done["response"]
+    assert len(done["sources"]) == 1
+    sent = "".join(data["text"] for name, data in events if name == "token")
+    assert "[2]" not in sent
+    draft = _tokens(events)
+    assert "mesmo dia útil [1]." in draft and done["response"].startswith(draft), draft[-60:]
 
 
 async def test_pii_in_the_answer_never_reaches_the_stream_raw(

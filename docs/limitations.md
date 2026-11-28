@@ -138,7 +138,7 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   hoje o reenvio abre outra conversa. Quando o replay for implementado, o teste passa, o `strict`
   acusa e a marca sai junto com esta entrada.
 
-## 8. Golden set: o cenário do Pix (estável desde 2026-11-27)
+## 8. Golden set: o cenário do Pix (1 falha em 13 em 2026-11-28)
 
 - **Onde**: [docs/reports/eval.md](reports/eval.md) (segunda rodada de 2026-11-26, saída bruta em
   `docs/reports/data/golden-set-2026-11-26-v2.*`).
@@ -152,6 +152,14 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
 - **2026-11-27** ([eval.md](reports/eval.md), saída em `golden-set-2026-11-27.*`): rota
   **100%**, fontes **100%**, nenhum cenário instável. O `sc-02` voltou a passar nas 3 passagens
   depois que a evidência do verificador passou a seguir a numeração das citações (§14).
+- **2026-11-28** (saída em `golden-set-2026-11-28.*` e `chat-repeat-2026-11-28.json`): rota
+  **100%**; fontes **91,7%** de média (4/4, 3/4, 4/4). Na segunda passagem o verificador de saída
+  trocou a resposta do `sc-02` por "não encontrei base". A mesma pergunta 10 vezes pela API deu
+  fonte em 10/10, então são 12 de 13 no dia, contra 13 de 13 em 2026-11-27. O verificador não foi
+  afrouxado e o gabarito não mudou; com essa amostra não dá para dizer se é variação do modelo ou
+  regressão. Esta é a primeira rodada depois que o fallback do rerank virou a busca densa
+  (revisão N7, usado sempre que `SKIP_RERANKER=1`), então as passagens entregues ao verificador
+  podem ter mudado ([eval.md](reports/eval.md)).
 - **Juiz em lote**: relevância 0,70 no conhecimento, com `sc-13`, `sc-17` e `sc-20` em 0 (ver
   eval.md); não investigado nesta rodada.
 - **Não feito de propósito**: baixar `CONFIDENCE_REPLAN`/`CONFIDENCE_ESCALATE_HARD` ou mudar o
@@ -269,11 +277,40 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   base pode ser lida por alguns segundos antes de o `done` trocá-la por "não encontrei base".
   O rascunho nunca fica como resposta: some no `done`, e some se o fluxo cair.
   `CHAT_STREAM_TOKENS=false` volta ao comportamento anterior.
-- **Não medido com o modelo real**: o tempo até o primeiro texto
-  (`getnet_chat_first_token_seconds`) ainda não foi medido, porque a chave da OpenAI do ambiente
-  expirou em 2026-11-28. Os testes usam um modelo falso que faz streaming de verdade
-  (`tests/fakes.py::StreamingFakeChat`); falta confirmar com o provedor que a saída estruturada do
-  especialista de conhecimento chega em pedaços como o leitor espera, e publicar o número.
+- **Medido com o modelo real em 2026-11-28** (`evals/stream_probe.py`, saída em
+  [stream-2026-11-28.json](reports/data/stream-2026-11-28.json)): 23 turnos, um por vez, sem
+  carga, na máquina local. Tempo contado no cliente, do envio da pergunta até o evento.
+
+  | Pergunta | Turnos | Primeiro texto: mediana (mín. a máx.) | Resposta verificada: mediana |
+  |---|---|---|---|
+  | Conhecimento (4 perguntas × 3) | 12 | 4,6 s (3,5 a 8,7) | 8,1 s |
+  | Suporte, depois das ferramentas | 3 | 4,0 s (3,9 a 4,6) | 6,7 s |
+  | Composta, só a síntese | 3 | 9,5 s (9,2 a 13,2) | 14,1 s |
+  | Conhecimento em inglês | 1 | 5,2 s | 9,8 s |
+
+  No servidor, `getnet_chat_first_token_seconds` registrou os mesmos 19 turnos com texto: média
+  de 5,7 s, 11 em até 5 s e 18 em até 10 s. Numa pergunta de conhecimento o lojista começa a ler
+  cerca de 3,5 s antes da resposta verificada. A pergunta bloqueada pelo guardrail de entrada
+  respondeu em 0,08 s, sem nenhum `token`.
+- **O que a medição com o modelo real encontrou e foi corrigido**: a saída estruturada do
+  especialista de conhecimento chega em pedaços e é lida como o leitor espera, mas o rascunho
+  mostrava as citações com o número do trecho que o modelo leu (`[4]`), e a resposta final as
+  renumera para a lista de fontes (`[1]`). Em 5 de 16 turnos respondidos o número mudava no
+  `done` ([antes](reports/data/stream-2026-11-28-before-citation-fix.json)). O rascunho agora
+  passa pela mesma renumeração (`renumber_markers`), e nos 17 turnos respondidos da rodada
+  seguinte ele foi o começo exato da resposta final. O teste da correção achou um segundo
+  defeito: quando o texto encurtava (dois marcadores da mesma página viram um), o servidor
+  parava de enviar `token` até o fim do turno. Corrigido no mesmo commit.
+- **O trade-off do rascunho, visto na prática** (mesmas duas rodadas, 46 turnos): em 3 de 6
+  turnos da pergunta composta "Minha máquina não conecta e como funciona a antecipação?" o
+  verificador de saída bloqueou a síntese, e o lojista leu de 600 a 900 caracteres de rascunho
+  por cerca de 4 s antes de o `done` trocá-los por "não encontrei base". Em 2 de 6 turnos de
+  "Quais as taxas do Pix?" o supervisor replanejou e encaminhou a conversa a um atendente, e o
+  rascunho foi trocado pelo aviso de encaminhamento. Nos dois casos o rascunho some, como
+  previsto; o que a medição mostra é que isso não é raro nessas duas perguntas. A outra pergunta
+  composta do teste de carga ("Quando cai a venda de ontem e qual é a taxa de antecipação?") foi
+  encaminhada a um atendente nos 6 turnos, depois de dois ciclos do supervisor, em 17 a 21 s e
+  sem nenhum `token`: é um dos turnos mais longos do cenário composto da tabela acima.
 
 ## 12. `X-Real-IP` confiável só atrás do nginx
 
