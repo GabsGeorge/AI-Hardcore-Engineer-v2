@@ -12,7 +12,8 @@ na própria máquina — não há dependência de Python ou `make` no host.**
 > falha esperada até a reconexão existir ([docs/limitations.md](docs/limitations.md) §6 e §7).
 > Testes: **802** no backend (pytest: 430 de unidade, 59 de contrato, 186 de integração, 107 de
 > segurança, 20 de repositório/infra; 798 passam, 3 são pulados e 1 é a falha esperada da T056),
-> **106** no frontend (Vitest) e **22** E2E (Playwright contra a stack real, mais 6 visuais
+> **135** no frontend (Vitest) e **26** E2E (Playwright: 22 contra a stack real e 4 com a api
+> simulada no navegador; mais 6 visuais
 > pulados por padrão). Os 21 cenários do golden set também rodam no CI, com o modelo roteirizado.
 > Golden set com LLM real: rota exata em **100%** nas 3 passagens de 2026-11-28, acima do gate de
 > 95%; fontes em 11 de 12 checagens (numa passagem o verificador de saída trocou a resposta da taxa
@@ -104,8 +105,8 @@ teste consegue chamar a OpenAI ou o site da Getnet por acidente.
 | Integração do grafo | grafo, Postgres e Redis reais, com **LLM fake determinístico** | 186 | `tests/integration/` |
 | Segurança | IDOR, CSRF, RBAC, injeção direta/indireta/identidade, PII em logs e spans, limites | 107 | `tests/security/` |
 | Repositório/infra | Dockerfile, compose, observabilidade, coerência docs ↔ código, sem stubs, nginx | 20 | `tests/*.py` |
-| Frontend | componentes e hooks da SPA (Vitest + Testing Library) | 106 | `apps/web/src/**/*.test.ts(x)` |
-| E2E da UI | navegador contra a stack real (web, api, Postgres, Redis, Mailpit); só o LLM roteirizado | 22 | `apps/web/e2e/` |
+| Frontend | componentes e hooks da SPA (Vitest + Testing Library) | 135 | `apps/web/src/**/*.test.ts(x)` |
+| E2E da UI | navegador contra a stack real (web, api, Postgres, Redis, Mailpit); só o LLM roteirizado. Os 4 de falha de carregamento simulam as respostas da api no navegador | 26 | `apps/web/e2e/` |
 | Eval com LLM real | golden set de 21 cenários, 3 passagens, rota exata | manual | [docs/reports/eval.md](docs/reports/eval.md) |
 
 **Por que fakes** ([ADR 0006](docs/adr/0006-llm-fake-em-ci.md)): o modelo real não é
