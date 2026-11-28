@@ -69,7 +69,7 @@ services:
       REDIS_URL: redis://redis:6379/0
       # Em maquina apertada (<=8GB RAM), o cross-encoder FlashRank inflava a api
       # alem do mem_limit e disparava OOM 137. Com SKIP_RERANKER=1 o retriever
-      # usa so BM25+densa (RRF) com score 0.85 no fallback.
+      # cai no fallback do rerank: a busca densa com corte por passagem (RAG_DENSE_THRESHOLD).
       SKIP_RERANKER: "${SKIP_RERANKER:-1}"
       # Conexões da api com o Postgres (cada passo do grafo grava um checkpoint).
       DB_POOL_MAX_SIZE: "${DB_POOL_MAX_SIZE:-30}"

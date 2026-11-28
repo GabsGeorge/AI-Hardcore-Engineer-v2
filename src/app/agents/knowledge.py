@@ -15,6 +15,7 @@ from typing import Any, Literal
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableConfig
+from langchain_core.runnables.config import ensure_config, merge_configs
 from pydantic import BaseModel, Field
 
 from app.agents.common import call_tool, make_result
@@ -81,13 +82,31 @@ def _tokens(raw: Any) -> int:
     return int(usage.get("total_tokens", 0))
 
 
+CITATION_URLS = "citation_urls"  # run metadata: the page of each numbered passage, in order
+
+
 async def _structured(
-    role: str, schema: type[BaseModel], system: str, human: str
+    role: str,
+    schema: type[BaseModel],
+    system: str,
+    human: str,
+    citation_urls: list[str] | None = None,
 ) -> tuple[Any, int]:
-    """(parsed or None, tokens). A failing model is an outcome, never an exception."""
+    """(parsed or None, tokens). A failing model is an outcome, never an exception.
+
+    ``citation_urls`` travels in the run metadata of the call, next to the role: whoever streams
+    the answer needs it to number the citations as the final answer does (`renumber_markers`).
+    It is merged into the config in context, so the graph's own metadata and callbacks stay."""
     model = get_model(role).with_structured_output(schema, include_raw=True)
+    config = (
+        merge_configs(ensure_config(), {"metadata": {CITATION_URLS: citation_urls}})
+        if citation_urls
+        else None
+    )
     try:
-        out = await model.ainvoke([SystemMessage(content=system), HumanMessage(content=human)])
+        out = await model.ainvoke(
+            [SystemMessage(content=system), HumanMessage(content=human)], config
+        )
     except Exception:
         return None, 0
     parsed = out.get("parsed")
@@ -182,6 +201,30 @@ _MARKER = re.compile(r"\[(\d{1,3})\]")
 _REPEATED_MARKER = re.compile(r"(\[\d{1,3}\])(?:\s*\1)+")
 
 
+def renumber_markers(answer: str, urls: list[str]) -> tuple[str, list[int]]:
+    """``answer`` with every ``[n]`` renumbered to its page, and the passage that introduced each
+    page, in the order the pages are first cited. ``urls[i]`` is the page of passage ``i + 1``.
+
+    A page's number depends only on the markers before it, so the renumbered text of an
+    unfinished answer is a prefix of the renumbered finished one: `/v1/chat/stream` applies this
+    to the draft and shows the same numbers the final answer will have."""
+    order: list[str] = []
+    first: list[int] = []
+
+    def replace(match: re.Match[str]) -> str:
+        n = int(match.group(1))
+        if not 1 <= n <= len(urls):
+            return ""
+        url = urls[n - 1]
+        if url not in order:
+            order.append(url)
+            first.append(n - 1)
+        return f"[{order.index(url) + 1}]"
+
+    text = _MARKER.sub(replace, answer)
+    return _REPEATED_MARKER.sub(r"\1", text), first
+
+
 def renumber_citations(
     answer: str, item_sources: list[Source], cited: list[int]
 ) -> tuple[str, list[Source]]:
@@ -190,25 +233,14 @@ def renumber_citations(
     markers in the order they first appear (then the remaining ``cited`` items), one entry per
     URL, and every marker is renumbered to its entry, so ``[n]`` is always the n-th listed source
     (QA-017). A marker outside the passages is dropped instead of pointing at nothing."""
-    order: list[str] = []
-    by_url: dict[str, Source] = {}
-
-    def position(index: int) -> int:
-        source = item_sources[index]
-        if source["url"] not in by_url:
-            by_url[source["url"]] = source
-            order.append(source["url"])
-        return order.index(source["url"]) + 1
-
-    def replace(match: re.Match[str]) -> str:
-        n = int(match.group(1))
-        return f"[{position(n - 1)}]" if 1 <= n <= len(item_sources) else ""
-
-    text = _MARKER.sub(replace, answer)
+    urls = [source["url"] for source in item_sources]
+    text, first = renumber_markers(answer, urls)
+    listed = {urls[index] for index in first}
     for index in cited:
-        position(index)
-    text = _REPEATED_MARKER.sub(r"\1", text)
-    return text, [by_url[url] for url in order]
+        if urls[index] not in listed:
+            listed.add(urls[index])
+            first.append(index)
+    return text, [item_sources[index] for index in first]
 
 
 def evidence_by_source(
@@ -326,6 +358,7 @@ async def knowledge_node(state: SpecialistInput, config: RunnableConfig) -> dict
             KnowledgeAnswer,
             answer_system,
             f"Question:\n{question}\n\n{_context(items)}",
+            citation_urls=[h.url for h in relevant],
         )
         tokens += used
         if reply is None:
@@ -366,7 +399,11 @@ async def knowledge_node(state: SpecialistInput, config: RunnableConfig) -> dict
         for r in results
     ]
     reply, used = await _structured(
-        "knowledge", KnowledgeAnswer, answer_system, f"Question:\n{question}\n\n{_context(items)}"
+        "knowledge",
+        KnowledgeAnswer,
+        answer_system,
+        f"Question:\n{question}\n\n{_context(items)}",
+        citation_urls=[r.url for r in results],
     )
     tokens += used
     if reply is None:
