@@ -173,7 +173,9 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   mesmo turno rejulgado 6 vezes passou nas 6), e não o fallback do rerank, que com
   `RAG_STRATEGY=dense` nem roda. Achou-se, porém, um defeito real no caminho do sc-02: depois de
   um replanejamento o supervisor julgava a rodada nova junto com a velha, e a rodada fraca
-  escalava o turno mesmo quando a segunda dava 0,8. Corrigido (`current_results`); a
+  escalava o turno mesmo quando a segunda dava 0,8. Corrigido (`current_results`: por
+  especialista, vale a rodada mais recente que o rodou; um especialista que o replanejamento não
+  rodou de novo mantém o resultado anterior, bom ou fraco); a
   especialista dá 0,6 em cerca de 4 de 10 turnos dessa pergunta, que agora podem ser resgatados
   pela segunda rodada. Medido depois da correção (10 turnos por pergunta,
   `chat-repeat-2026-11-28-after.json`): sc-02 com 2 de 2 replanejamentos resgatados, mas 3 trocas

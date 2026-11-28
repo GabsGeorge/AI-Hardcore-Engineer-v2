@@ -97,10 +97,17 @@ sc-02 8,5 → 9,3 s, "taxas do Pix" 15,6 → 16,2 s, composta 12,8 → 14,1 s, v
   fosse qual fosse a segunda. No turno `b310fa08` (pergunta do sc-02) a especialista deu 0,6,
   o supervisor replanejou, a segunda rodada deu **0,8** e o turno foi para um atendente mesmo
   assim. Agora a rodada replanejada recebe ids de subtarefa próprios (`r1-1`…) e a decisão, a
-  síntese, o verificador e as fontes/confiança da resposta usam só a rodada em vigor
-  (`current_results` em `src/app/graph/state.py`); `tools_used` e o contexto do ticket continuam
-  com todas as chamadas. Uma segunda rodada fraca ainda escala. Testes:
-  `tests/integration/test_graph_replan_round.py` (4 dos 6 falham sem a correção). Repetida
+  síntese, o verificador e as fontes/confiança da resposta usam, por especialista, só a rodada
+  mais recente que o rodou (`current_results` em `src/app/graph/state.py`); `tools_used` e o
+  contexto do ticket continuam com todas as chamadas. Um especialista que o replanejamento não
+  rodou de novo mantém o resultado anterior: se era bom, continua na resposta (senão a metade de
+  suporte de uma composta sumiria calada); se era fraco, continua contando no `decide` e o turno
+  escala. Nos 49 turnos replanejados medidos em 2026-11-28 o planejador repetiu sempre os mesmos
+  especialistas (23 só conhecimento, 26 conhecimento + suporte), então esse caso não apareceu na
+  medição; ele está coberto por teste. O custo da regra conservadora: um replanejamento que troca
+  um especialista por outro para a mesma pergunta ainda escala por causa do resultado fraco do
+  primeiro, como antes da correção. Uma segunda rodada fraca escala. Testes:
+  `tests/integration/test_graph_replan_round.py` (11: 4 dos 6 primeiros falham sem a correção, e 4 dos 5 do replanejamento mais estreito falham com a regra anterior, que olhava só os ids do plano). Repetida
   isolada, a especialista dá 0,8 em 6 de 10 e 0,6 em 4 de 10 para essa pergunta, então perto de
   4 em 10 turnos do sc-02 passam pelo replanejamento: é aí que a correção atua.
 - **A troca do sc-02 no golden set foi variação do verificador.** O turno bloqueado
