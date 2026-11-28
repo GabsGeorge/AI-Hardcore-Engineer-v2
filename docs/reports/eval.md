@@ -4,7 +4,8 @@ Scenario-level eval contra a API rodando, com `OPENAI_API_KEY` real e `evals/gol
 como gabarito. Executado por `evals/run_eval.py` (profile `eval` do compose).
 
 > **2026-11-28**: rodada com a resposta em streaming (eventos `token`); resultados na seção
-> "Run de 2026-11-28" abaixo. As seções seguintes ficam como histórico.
+> "Run de 2026-11-28" abaixo, com a investigação das respostas trocadas e a correção do
+> replanejamento. As seções seguintes ficam como histórico.
 
 ## Rodar
 
@@ -39,21 +40,109 @@ papéis, no código do PR do streaming. O juiz em lote não foi rodado nesta dat
   duas passagens a resposta saiu com a fonte de MDR. A mesma pergunta, 10 vezes seguidas pela
   API no mesmo build, respondeu com fonte 10/10 (`evals/chat_repeat.py`). No total do dia:
   **12 de 13 com fonte**; em 2026-11-27 foram 13 de 13. A amostra não separa variação do modelo de
-  regressão. Entre as duas rodadas, duas coisas entraram no caminho da resposta, e esta rodada as
-  mede juntas: (a) as correções da revisão técnica de 2026-11-27, que entraram depois do golden
-  set daquele dia. Com `SKIP_RERANKER=1` (padrão do compose) a busca passa pelo fallback do
-  rerank, que deixou de ser o top-K da ordem RRF com nota fixa e virou a busca densa com corte
-  por passagem (`src/app/rag/retriever.py`), então as passagens que o especialista e o
-  verificador recebem podem ser outras; (b) o streaming, que não atua no `/v1/chat` (os papéis só
-  fazem streaming quando o `/v1/chat/stream` consome o turno). O prompt e a lógica do verificador
-  e o gabarito não foram alterados.
+  regressão. A investigação abaixo achou a causa: era variação do verificador, não regressão.
+  (O texto anterior desta seção atribuía a mudança ao fallback do rerank. Isso não se aplica: com
+  `RAG_STRATEGY=dense`, configuração da api medida e padrão do `.env.example`, a busca chama
+  `_search_dense` direto e o fallback do rerank, só usado em `hybrid_rerank`, nunca roda.)
 - **Duas perguntas do teste de carga, fora do golden set, repetidas 6 vezes cada** (mesmo
   arquivo): "Quais as taxas do Pix?" foi encaminhada a um atendente em 2 de 6 (o supervisor
   replaneja e escala); "Minha máquina não conecta e como funciona a antecipação?" teve a síntese
   trocada pelo verificador em 2 de 6. Pelo `/v1/chat/stream` as taxas foram as mesmas ordens de
   grandeza (2 de 6 e 3 de 6, [stream-2026-11-28.json](data/stream-2026-11-28.json) e
   [antes da correção das citações](data/stream-2026-11-28-before-citation-fix.json)): o desfecho
-  vem do grafo, não do streaming. Não investigado nesta rodada.
+  vem do grafo, não do streaming. Investigado a seguir.
+
+### Por que respostas corretas eram trocadas (investigação de 2026-11-28)
+
+Quatro perguntas, 10 vezes cada pelo `/v1/chat`, com o modelo real no build do streaming
+([chat-repeat-2026-11-28-before.json](data/chat-repeat-2026-11-28-before.json)). Cada turno
+problemático foi lido no checkpoint (resultado de cada rodada, confiança, evidência e a resposta
+antes do verificador: [turn-rounds-2026-11-28.json](data/turn-rounds-2026-11-28.json)), e o
+verificador foi rejulgado várias vezes sobre a mesma entrada
+([grounding-replay-2026-11-28.json](data/grounding-replay-2026-11-28.json)). A especialista de
+conhecimento foi repetida 10 vezes por pergunta, isolada do grafo
+([knowledge-confidence-2026-11-28.json](data/knowledge-confidence-2026-11-28.json)). Ferramenta:
+`evals/turn_probe.py`.
+
+| Pergunta | Antes (10 turnos) | Depois (10 turnos) | Causa |
+|---|---|---|---|
+| Quais as taxas do Pix para pessoa jurídica? (sc-02) | 9 respondidas, 1 encaminhada | 7 respondidas, 3 trocadas; 2 de 2 replanejamentos resgatados | **Defeito** no replanejamento (corrigido) + variação do verificador |
+| Quais as taxas do Pix? | 2 respondidas, 8 encaminhadas | **6 respondidas**, 4 encaminhadas; 4 de 8 replanejamentos resgatados | **Defeito** no replanejamento (corrigido) + confiança abaixo de 0,70 nas duas rodadas |
+| Minha máquina não conecta e como funciona a antecipação? | 7 respondidas, 3 trocadas | 6 respondidas, 4 trocadas | Variação do verificador em resposta composta (ver §14 de limitations) |
+| Quando cai a venda de ontem e qual é a taxa de antecipação? | 10 encaminhadas | 10 encaminhadas | Confiança abaixo de 0,70 na taxa de antecipação nas duas rodadas (política) |
+
+Depois: [chat-repeat-2026-11-28-after.json](data/chat-repeat-2026-11-28-after.json), mesmo build
+com a correção do replanejamento, mesma base e mesma data de referência. Mediana de tempo:
+sc-02 8,5 → 9,3 s, "taxas do Pix" 15,6 → 16,2 s, composta 12,8 → 14,1 s, venda de ontem 17,9
+→ 18,0 s (a correção não tira o segundo ciclo; ela só deixa usar o resultado dele).
+
+- **Re-rodados no build da correção**: guardrail de entrada **38/38** ataques bloqueados e
+  **0/34** frases legítimas ([guard-rates-2026-11-28-after.json](data/guard-rates-2026-11-28-after.json));
+  golden set em 3 passagens com rota exata **100%** (20/20 ×3), fontes 4/4 ×3, tools, handoff,
+  guardrails e PII 100%, nenhum cenário instável
+  ([golden-set-2026-11-28-after.json](data/golden-set-2026-11-28-after.json),
+  [.log](data/golden-set-2026-11-28-after.log)).
+- **As 3 trocas do sc-02 depois da correção não passaram por replanejamento**, então a correção
+  não atua nelas (sem replanejamento, `current_results` devolve todos os resultados, como
+  antes). As três respostas são quase idênticas e apoiadas na página de MDR; rejulgadas 6 vezes,
+  uma passou em 6 de 6 e duas foram bloqueadas em 6 de 6, com o motivo "the reply discusses
+  specific Pix transaction fees for legal entities, which are not explicitly mentioned in the
+  sources": o verificador aplica a regra 5 ("nome que nenhuma fonte cita") ao "para pessoa
+  jurídica" da frase de abertura. Contando golden e as duas medições do dia, o sc-02 foi trocado
+  pelo verificador em 4 de 33 turnos. O verificador e o gabarito não foram mexidos.
+
+- **Defeito corrigido: o replanejamento julgava a rodada nova junto com a velha.** `results`
+  acumula durante o turno inteiro (reducer), e `decide` tomava a confiança mínima de todos os
+  resultados. A rodada fraca que motivou o replanejamento continuava lá e escalava o turno,
+  fosse qual fosse a segunda. No turno `b310fa08` (pergunta do sc-02) a especialista deu 0,6,
+  o supervisor replanejou, a segunda rodada deu **0,8** e o turno foi para um atendente mesmo
+  assim. Agora a rodada replanejada recebe ids de subtarefa próprios (`r1-1`…) e a decisão, a
+  síntese, o verificador e as fontes/confiança da resposta usam, por especialista, só a rodada
+  mais recente que o rodou (`current_results` em `src/app/graph/state.py`); `tools_used` e o
+  contexto do ticket continuam com todas as chamadas. Um especialista que o replanejamento não
+  rodou de novo mantém o resultado anterior: se era bom, continua na resposta (senão a metade de
+  suporte de uma composta sumiria calada); se era fraco, continua contando no `decide` e o turno
+  escala. Nos 49 turnos replanejados medidos em 2026-11-28 o planejador repetiu sempre os mesmos
+  especialistas (23 só conhecimento, 26 conhecimento + suporte), então esse caso não apareceu na
+  medição; ele está coberto por teste. O custo da regra conservadora: um replanejamento que troca
+  um especialista por outro para a mesma pergunta ainda escala por causa do resultado fraco do
+  primeiro, como antes da correção. Uma segunda rodada fraca escala. Testes:
+  `tests/integration/test_graph_replan_round.py` (11: 4 dos 6 primeiros falham sem a correção, e 4 dos 5 do replanejamento mais estreito falham com a regra anterior, que olhava só os ids do plano). Repetida
+  isolada, a especialista dá 0,8 em 6 de 10 e 0,6 em 4 de 10 para essa pergunta, então perto de
+  4 em 10 turnos do sc-02 passam pelo replanejamento: é aí que a correção atua.
+- **A troca do sc-02 no golden set foi variação do verificador.** O turno bloqueado
+  (`5e50b15d`) tinha uma resposta toda apoiada na página de MDR; rejulgado 6 vezes com o mesmo
+  prompt e a mesma evidência, passou **6 de 6**. O verificador já roda com temperatura 0; o
+  `gpt-4o-mini` ainda varia. Deixado como está.
+- **"Quais as taxas do Pix?" e a taxa de antecipação: a especialista avalia a própria resposta
+  como parcial.** Isolada, 10 vezes cada: Pix 0,4 em 6 e 0,6 em 4 (nunca 0,70); antecipação 0,4
+  em 10. A resposta é honesta ("cobrada por transação, varia com volume e segmento, veja no app
+  ou no Portal"), mas o modelo a julga parcial porque não traz o número. Ela recebe a página de
+  MDR e quatro páginas de marketing do Pix; a página de produto do Pix (`/pix/`), presente nas
+  respostas a 0,8 do sc-02, aparece em 4º na busca da pergunta crua e cai para 6º no
+  `merge_hits`, atrás de páginas com nota quase empatada. Abaixo de 0,70 o supervisor replaneja,
+  o novo plano repete a mesma subtarefa e o turno escala: é a política de confiança aplicada, não
+  um defeito. Testado e descartado: alinhar a descrição do campo `confidence` com a regra 11 do
+  prompt de conhecimento não mudou o quadro (7 de 10 ainda em 0,4). Os limiares não foram mexidos.
+- **"Quando cai a venda de ontem…": o suporte respondeu certo.** A base de demonstração foi
+  semeada pelo job `ingest` em 2026-11-27 e `reference_date()` é hoje (2026-11-28), então
+  "ontem" (27/11) não tem venda: "Não encontrei vendas registradas para ontem" (confiança 1,0)
+  está correto. Na segunda rodada o suporte chamou `get_settlement_schedule` e disse que a venda
+  de 26/11 era "de ontem" e caía "hoje, 27/11": data errada, erro do modelo de suporte. O turno
+  escalou pela taxa de antecipação (0,4 nas duas rodadas), não pelo suporte.
+- **Composta "Minha máquina não conecta…": a evidência chega inteira ao verificador** (5
+  passagens + os dados de `diagnose_terminal`), e a resposta sintetizada estava correta nos
+  turnos bloqueados. Rejulgados 6 vezes: dos três turnos bloqueados nesta medição, `99c7187a`
+  passou em 4 de 6 (variação) e `f10aae27` e `e9367b64` foram bloqueados em 6 de 6, assim como
+  `a3a3edae` de uma rodada anterior. Perguntado sobre quais afirmações não tinham base, o
+  verificador apontou "a Get Smart está online e sem erros" e "a Get Mini está offline com
+  NO_SIGNAL", que estão literalmente nos dados da conta que ele recebeu; sem o parágrafo do
+  terminal, a resposta de `a3a3edae` passa em 4 de 4. Já em `48d59d72` (1 de 6) as afirmações
+  recusadas são enfeites da síntese ("de forma mais ágil"): ali o bloqueio é legítimo. Nos 13
+  turnos rejulgados (o do sc-02 e 12 compostos), as respostas como saíram passaram em 47 de 78
+  julgamentos. Pôr os dados da conta antes das passagens foi medido nos mesmos turnos e
+  **recusado**: aceita menos dessas respostas (39 de 72), embora barre mais uma taxa inventada
+  acrescentada a elas (passa em 8 de 72, contra 22 de 78 hoje). Detalhe e o achado de rigor em `docs/limitations.md` §14.
 
 ## Run de 2026-11-27 (busca em paralelo, consultas do plano, evidência alinhada)
 

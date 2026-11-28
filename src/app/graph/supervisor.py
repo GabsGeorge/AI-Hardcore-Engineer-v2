@@ -14,7 +14,7 @@ from app.core.config import Settings, get_settings
 from app.core.llm import get_model
 from app.core.prompts import load_prompt
 from app.graph.memory import MEMORY_MAX_MESSAGES
-from app.graph.state import AgentResult, AgentState, PlanModel
+from app.graph.state import REPLAN_ID, AgentResult, AgentState, PlanModel, current_results
 from app.graph.synthesize import language_cues, settle_language
 from app.observability.metrics import ROUTE_TAKEN
 
@@ -152,6 +152,11 @@ async def supervisor(state: AgentState, config: RunnableConfig) -> Command[Any]:
         update["tokens_used"] = tokens
         if plan is None:
             return Command(goto="degraded_response", update=update)
+        # The ids `r<n>-<k>` mark replanned rounds (current_results); a first-round id shaped like
+        # one is renamed, so it is never read as a later round.
+        for index, subtask in enumerate(plan.subtasks, 1):
+            if REPLAN_ID.match(subtask.id):
+                subtask.id = f"s{index}"
         update |= {"plan": plan.model_dump(), "language": plan.language}
         if spent + tokens >= settings.token_budget_per_run:
             return Command(goto="degraded_response", update=update)
@@ -159,7 +164,8 @@ async def supervisor(state: AgentState, config: RunnableConfig) -> Command[Any]:
 
     results = state.get("results") or []
     attempts = state.get("attempts", 0)
-    decision = decide(results, attempts, settings)
+    # The round in force only: a replanned round is judged on its own results (current_results).
+    decision = decide(current_results(state), attempts, settings)
     if decision == "synthesize":
         return Command(goto="synthesize", update=update)
     if decision == "escalate":
@@ -185,6 +191,10 @@ async def supervisor(state: AgentState, config: RunnableConfig) -> Command[Any]:
         update["attempts"] = attempts + 1
         if plan is None or spent + tokens >= settings.token_budget_per_run:
             return Command(goto="degraded_response", update=update)
+        # Ids of this round's own: the planner numbers subtasks from 1 again, and the results of
+        # the rounds are told apart by subtask id (current_results, result_round).
+        for index, subtask in enumerate(plan.subtasks, 1):
+            subtask.id = f"r{attempts + 1}-{index}"
         update |= {"plan": plan.model_dump(), "language": plan.language}
         return _dispatch(plan, update)
     return Command(goto="degraded_response", update=update)

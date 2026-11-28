@@ -6,6 +6,8 @@ parallel specialists can write to them; the API resets them with `Overwrite` on 
 """
 
 import operator
+import re
+from collections.abc import Mapping
 from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 from langchain_core.messages import AnyMessage
@@ -112,3 +114,37 @@ class PlanModel(BaseModel):
         if set(self.route) != {s.agent for s in self.subtasks}:
             raise ValueError("route must list exactly the agents of the subtasks")
         return self
+
+
+# Subtask id of a replanned round: ``r<round>-<n>`` (set by the supervisor). Anything else is the
+# first round's (the planner's own ids; one shaped like this is renamed before dispatch).
+REPLAN_ID = re.compile(r"^r(\d+)-\d+$")
+
+
+def result_round(result: Mapping[str, Any]) -> int:
+    """0 for the first round, n for the n-th replan."""
+    match = REPLAN_ID.match(str(result.get("subtask_id", "")))
+    return int(match.group(1)) if match else 0
+
+
+def current_results(state: Mapping[str, Any]) -> list[AgentResult]:
+    """The results the turn is decided, answered and verified with: per specialist, those of the
+    latest round that ran it (plus a human operator's reply).
+
+    ``results`` accumulates over the whole turn (reducer), so after a replan it still holds the
+    first round. Judged together, the first round's confidence (the reason for the replan)
+    escalated every replanned turn: "Quais as taxas do Pix?" got 0.6 then 0.8 and went to a
+    human (docs/reports/data/chat-repeat-2026-11-28-before.json). A replanned round replaces the
+    earlier results of the specialists it runs again. A specialist the replan does not run keeps
+    its earlier result: a good one is still part of the answer (dropping it lost the support half
+    of a compound reply), a weak one still counts in `decide` and escalates the turn. Rounds are
+    told apart by subtask id (``result_round``)."""
+    results = list(state.get("results") or [])
+    if not state.get("attempts"):
+        return results
+    latest: dict[str, int] = {}
+    for r in results:
+        latest[r["agent"]] = max(latest.get(r["agent"], 0), result_round(r))
+    return [
+        r for r in results if r["agent"] == "escalation" or result_round(r) == latest[r["agent"]]
+    ]

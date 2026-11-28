@@ -31,6 +31,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError, forbidden
 from app.db import repo
 from app.db.pool import get_pool
+from app.graph.state import current_results
 from app.guardrails.pii import mask
 from app.observability.logging import get_logger
 from app.observability.metrics import CHAT_FIRST_TOKEN, CHAT_TURN_LATENCY
@@ -104,7 +105,8 @@ HANDOFF_ACK = {
 
 def build_response(state: dict[str, Any], conversation_id: UUID, trace_id: str) -> ChatResponse:
     results = state.get("results") or []
-    ok = [r for r in results if not r.get("error")]
+    # Sources and confidence of the answer given; tools_used lists every call of the turn.
+    ok = [r for r in current_results(state) if not r.get("error")]
     flags = state.get("guardrail_flags") or []
     escalation = state.get("escalation") or {}
     text = state.get("final_response") or ""
@@ -119,7 +121,7 @@ def build_response(state: dict[str, Any], conversation_id: UUID, trace_id: str) 
             # Só http/https chega ao navegador: uma página ou resultado web com `javascript:`
             # ou `data:` viraria um link clicável na lista de fontes (A3, LLM05).
             if is_http_url(src.get("url", "")):
-                sources.setdefault(src["url"], src)
+                sources.setdefault(src["url"], dict(src))
     return ChatResponse(
         response=text,
         conversation_id=conversation_id,
@@ -224,7 +226,7 @@ def judge_sources(state: dict[str, Any], response: ChatResponse) -> str:
     scored faithfulness ~0.25 on correct answers (QA-042). Bounded, so one turn never sends a
     huge prompt."""
     lines = [f"- [{s.kind}] {s.title} — {s.url}" for s in response.sources]
-    for result in state.get("results") or []:
+    for result in current_results(state):
         if result.get("error"):
             continue
         lines.extend(result.get("evidence") or [])

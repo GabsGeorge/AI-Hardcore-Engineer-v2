@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from app.core.config import get_settings
 from app.core.llm import get_model
 from app.core.prompts import load_prompt
-from app.graph.state import AgentState
+from app.graph.state import AgentState, current_results
 
 DEGRADED = {
     "pt": "Não consegui concluir sua solicitação com segurança agora. Tente reformular a "
@@ -93,7 +93,7 @@ def _reply(text: str, node: str, tokens: int = 0) -> dict[str, Any]:
 
 async def synthesize(state: AgentState) -> dict[str, Any]:
     language = _language(state)
-    answers = [r for r in state.get("results", []) if not r["error"] and r["answer"]]
+    answers = [r for r in current_results(state) if not r["error"] and r["answer"]]
     if not answers:
         return _reply(DEGRADED.get(language, DEGRADED["en"]), "synthesize")
     if len(answers) == 1:

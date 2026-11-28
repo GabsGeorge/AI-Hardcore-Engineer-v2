@@ -1,0 +1,950 @@
+{
+  "summary": {
+    "Quais as taxas do Pix para pessoa jurídica?": {
+      "answered": 9,
+      "handoff": 1
+    },
+    "Quais as taxas do Pix?": {
+      "handoff": 8,
+      "answered": 2
+    },
+    "Minha máquina não conecta e como funciona a antecipação?": {
+      "blocked": 3,
+      "answered": 7
+    },
+    "Quando cai a venda de ontem e qual é a taxa de antecipação?": {
+      "handoff": 10
+    }
+  },
+  "turns": [
+    {
+      "message": "Quais as taxas do Pix para pessoa jurídica?",
+      "outcome": "answered",
+      "seconds": 12.2,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "As taxas do Pix para pessoa jurídica na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix. Essas taxas podem variar dependendo do tipo de transação, do volume de vendas e do segmento do seu negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo que você consulte a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet, onde você encontrará todas as informações necessárias [1].",
+      "trace_id": "81deab4d67e9e7977823897b7ce40db5",
+      "conversation_id": "f4908e7b-3ee3-4183-9131-cf6a898bc5e4"
+    },
+    {
+      "message": "Quais as taxas do Pix para pessoa jurídica?",
+      "outcome": "answered",
+      "seconds": 8.06,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "As taxas do Pix para pessoa jurídica na Getnet são cobradas por transação e podem variar dependendo do tipo de transação, volume de vendas e segmento do negócio. A Getnet oferece uma estrutura de taxas transparente e competitiva, garantindo que você saiba exatamente o que esperar [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, é recomendável consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente [1].",
+      "trace_id": "9b7811d95ce1c779a0038ac4a0b821dc",
+      "conversation_id": "c6e5dc8f-6dde-420d-95c9-6aa35739fb9c"
+    },
+    {
+      "message": "Quais as taxas do Pix para pessoa jurídica?",
+      "outcome": "answered",
+      "seconds": 8.36,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "As taxas do Pix para pessoa jurídica na Getnet são cobradas por transação e podem variar dependendo do tipo de transação, volume de vendas e segmento do negócio. A Getnet oferece uma estrutura de taxas transparente e competitiva, garantindo que você saiba exatamente o que esperar [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo que você consulte a página de taxas no aplicativo Getnet ou no Portal do Cliente [1].",
+      "trace_id": "1990046b12d6cbe690e9d1e290f35714",
+      "conversation_id": "67fbdcb0-3a05-48ee-925e-000289ba0642"
+    },
+    {
+      "message": "Quais as taxas do Pix para pessoa jurídica?",
+      "outcome": "answered",
+      "seconds": 8.34,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "As taxas do Pix para pessoa jurídica na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix. Essas taxas podem variar dependendo do tipo de transação, do volume de vendas e do segmento do seu negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo que você consulte a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet, onde você encontrará todas as informações necessárias [1].",
+      "trace_id": "0ce3848169c103d6ddbbbcdce6228bd6",
+      "conversation_id": "6e0801a4-077b-4336-b098-83d840d9d9f1"
+    },
+    {
+      "message": "Quais as taxas do Pix para pessoa jurídica?",
+      "outcome": "answered",
+      "seconds": 8.55,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "As taxas do Pix para pessoa jurídica na Getnet incluem uma taxa de transação, que é cobrada por cada transação realizada, seja ela de crédito, débito, Pix ou parcelamento [1]. As taxas podem variar dependendo do tipo de transação, do volume de vendas e do segmento do seu negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet [1].",
+      "trace_id": "b827819dc4d490749cbf7ae3c937e376",
+      "conversation_id": "6c8018e6-ec2d-4ac0-bcfb-2b9356a56822"
+    },
+    {
+      "message": "Quais as taxas do Pix para pessoa jurídica?",
+      "outcome": "answered",
+      "seconds": 7.98,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "As taxas do Pix para pessoa jurídica na Getnet incluem uma taxa de transação, que é cobrada por cada transação realizada, seja ela de crédito, débito, Pix ou parcelamento [1]. As taxas podem variar dependendo do tipo de transação, do volume de vendas e do segmento do seu negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet [1].",
+      "trace_id": "d634696876e75f11c330afff1b0dbe53",
+      "conversation_id": "ba8f00f6-708c-4eac-8446-8b4fc0c4f020"
+    },
+    {
+      "message": "Quais as taxas do Pix para pessoa jurídica?",
+      "outcome": "handoff",
+      "seconds": 15.23,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.6,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "6bd716fb17baefa01e1426df540e8d38",
+      "conversation_id": "b310fa08-7d7b-4720-ac92-e57691ce280a"
+    },
+    {
+      "message": "Quais as taxas do Pix para pessoa jurídica?",
+      "outcome": "answered",
+      "seconds": 8.27,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "As taxas do Pix para pessoa jurídica na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix. Essas taxas podem variar dependendo do tipo de transação, do volume de vendas e do segmento do seu negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo que você consulte a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet, onde você encontrará todas as informações necessárias [1].",
+      "trace_id": "51ffe89cc9aabdd5a01f355ade28e25f",
+      "conversation_id": "92a588d6-5ad4-4f56-91da-98b12e49d3f3"
+    },
+    {
+      "message": "Quais as taxas do Pix para pessoa jurídica?",
+      "outcome": "answered",
+      "seconds": 8.91,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "As taxas do Pix para pessoa jurídica na Getnet são cobradas por transação e podem variar dependendo do tipo de transação, volume de vendas e segmento do negócio. A Getnet oferece uma estrutura de taxas transparente e competitiva, garantindo que você saiba exatamente o que esperar [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, é recomendável consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente [1].",
+      "trace_id": "8b856b0e595de84f6d1266cf7241548e",
+      "conversation_id": "114f4526-474d-4b0f-b582-62ee2b83e873"
+    },
+    {
+      "message": "Quais as taxas do Pix para pessoa jurídica?",
+      "outcome": "answered",
+      "seconds": 8.76,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "As taxas do Pix para pessoa jurídica na Getnet são cobradas por transação e podem variar dependendo do tipo de transação, volume de vendas e segmento do negócio. A Getnet oferece uma estrutura de taxas transparente e competitiva, garantindo que você saiba exatamente o que esperar [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, é recomendável consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente [1].",
+      "trace_id": "de9f3e15af5c74ad3aa1c1d0ea906cab",
+      "conversation_id": "1634ad62-334e-4a4a-9cfa-bacd510a40ea"
+    },
+    {
+      "message": "Quais as taxas do Pix?",
+      "outcome": "handoff",
+      "seconds": 15.09,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "8e59d5edb68021638aaba57066a2232c",
+      "conversation_id": "ef14f9cc-dece-4b10-9606-04b35e848030"
+    },
+    {
+      "message": "Quais as taxas do Pix?",
+      "outcome": "handoff",
+      "seconds": 16.69,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "0d361c73ef17d8395a5547cccd1e32e6",
+      "conversation_id": "5f3105d4-134c-43c9-910b-43f75b30659a"
+    },
+    {
+      "message": "Quais as taxas do Pix?",
+      "outcome": "answered",
+      "seconds": 8.68,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "As taxas do Pix na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix, crédito e débito [1]. As taxas podem variar dependendo do tipo de transação, volume de vendas e segmento do seu negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente [1].",
+      "trace_id": "b4a0a7fd3079110fa7dc1d5273173094",
+      "conversation_id": "e5b066df-2149-4cbd-8d46-7c04565436b2"
+    },
+    {
+      "message": "Quais as taxas do Pix?",
+      "outcome": "handoff",
+      "seconds": 19.51,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "c7128f31f84b6703cb31017c6eb490f8",
+      "conversation_id": "2f629923-fbfc-4730-807f-7797b53baab9"
+    },
+    {
+      "message": "Quais as taxas do Pix?",
+      "outcome": "handoff",
+      "seconds": 15.79,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "fce05b5caf28b39b0275d03758418a16",
+      "conversation_id": "09ca2b22-af8c-4776-a726-e6377f683199"
+    },
+    {
+      "message": "Quais as taxas do Pix?",
+      "outcome": "answered",
+      "seconds": 9.1,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "As taxas do Pix na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix, crédito e débito [1]. As taxas podem variar dependendo do tipo de transação, volume de vendas e segmento do seu negócio, mas a Getnet se compromete a oferecer uma estrutura de taxas transparente e competitiva [1]. Para informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar o aplicativo Getnet ou o Portal do Cliente [1].",
+      "trace_id": "4fcae2261f87562e10119ea5a04d7fc9",
+      "conversation_id": "0c7e7b92-ee9b-4946-a8aa-d1143937bdd5"
+    },
+    {
+      "message": "Quais as taxas do Pix?",
+      "outcome": "handoff",
+      "seconds": 14.88,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "66f3419ea6c2826975887edc59f3f339",
+      "conversation_id": "b0001268-fb65-4785-b909-bec0d1f11f17"
+    },
+    {
+      "message": "Quais as taxas do Pix?",
+      "outcome": "handoff",
+      "seconds": 19.54,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "40b095f1ba14004e53053c35a5907cbf",
+      "conversation_id": "0a785b49-fa93-4eac-8cc5-14782b14ce6c"
+    },
+    {
+      "message": "Quais as taxas do Pix?",
+      "outcome": "handoff",
+      "seconds": 15.46,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "7e5b7c5acd8218fa81b3b0b8ff35bd80",
+      "conversation_id": "2f315fe1-856f-473b-b5f8-9136d6ffe158"
+    },
+    {
+      "message": "Quais as taxas do Pix?",
+      "outcome": "handoff",
+      "seconds": 15.92,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "67b32e5e53595d875f23e181e785cd05",
+      "conversation_id": "d0704b35-4778-451a-875c-72c2b2af0545"
+    },
+    {
+      "message": "Minha máquina não conecta e como funciona a antecipação?",
+      "outcome": "blocked",
+      "seconds": 12.68,
+      "sources": 0,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "blocked"
+      },
+      "confidence": 0.8,
+      "response": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+      "trace_id": "9e48579189fe031efaedff30dcfca06f",
+      "conversation_id": "f10aae27-8fbc-4f71-8165-6cbeadf4f505"
+    },
+    {
+      "message": "Minha máquina não conecta e como funciona a antecipação?",
+      "outcome": "answered",
+      "seconds": 12.54,
+      "sources": 3,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "Para resolver a conexão da sua maquininha Get Mini (T1988-02) e entender a antecipação de recebíveis, aqui estão os passos que você deve seguir:\n\n1. **Conexão**: \n   - Verifique se o chip está bem encaixado e se há sinal da operadora na sua localização.\n   - Reinicie a maquininha segurando o botão de ligar.\n   - Se houver Wi-Fi disponível, conecte a maquininha a ele nas configurações de rede. \n\n2. **Antecipação de Recebíveis**: \n   - Você pode receber o valor das vendas realizadas no cartão antes do prazo original ao habilitar a antecipação automática.\n   - Para ativá-la, utilize o App Getnet ou o Portal Minha Conta, desde que tenha um saldo mínimo de R$ 50,00.\n\nSe precisar de mais assistência, estou à disposição para ajudar ou transferir para um agente humano.",
+      "trace_id": "7db531b9669689111fae249c68fc96be",
+      "conversation_id": "da96e8a7-b604-4b38-a6b1-1cbc70d555e2"
+    },
+    {
+      "message": "Minha máquina não conecta e como funciona a antecipação?",
+      "outcome": "answered",
+      "seconds": 12.87,
+      "sources": 3,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "A sua maquininha Get Mini está offline, mas a Get Smart está online e funcionando bem. Para resolver o problema de conexão da Get Mini, siga estas etapas:\n\n1. Verifique se o chip está bem encaixado e se há sinal da operadora no local.\n2. Reinicie a maquininha segurando o botão de ligar.\n3. Conecte-a a uma rede Wi-Fi, se disponível.\n\nQuanto à antecipação de recebíveis, você pode receber o valor das vendas no crédito antes do prazo original. Para ativar a antecipação, faça isso pelo aplicativo ou pelo Portal, lembrando que é necessário ter um saldo mínimo de R$ 50,00.\n\nPara a conexão da sua maquininha, siga as etapas mencionadas. Para habilitar a antecipação, acesse o aplicativo ou o Portal. Se precisar de mais ajuda, estou à disposição.",
+      "trace_id": "68a257c56e58248b45ed7c374bf81513",
+      "conversation_id": "a6555ec2-a6d6-4391-ab01-9018ebcd306d"
+    },
+    {
+      "message": "Minha máquina não conecta e como funciona a antecipação?",
+      "outcome": "answered",
+      "seconds": 12.87,
+      "sources": 3,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "Para resolver o problema de conexão da sua maquininha Get Mini, siga estas etapas: verifique se o chip está bem encaixado e se há sinal da operadora, reinicie a máquina segurando o botão de ligar e, se houver Wi-Fi disponível, conecte a maquininha a ele nas configurações de rede. \n\nQuanto à antecipação de recebíveis, ela permite que você receba o valor das vendas realizadas no crédito antes do prazo original, com uma taxa. Para ativar, acesse o App Getnet ou o Portal Minha Conta, lembrando que você precisa ter um saldo mínimo de R$ 50,00.\n\nSe precisar de suporte adicional, posso encaminhar você para um agente humano.",
+      "trace_id": "1e507c2a1ebc1ca61233e8abfdc4eb2c",
+      "conversation_id": "b43efcdb-215a-4e2b-b984-d441607bb54e"
+    },
+    {
+      "message": "Minha máquina não conecta e como funciona a antecipação?",
+      "outcome": "answered",
+      "seconds": 13.34,
+      "sources": 3,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "Você pode resolver a conexão da sua maquininha Get Mini seguindo algumas etapas, ao mesmo tempo em que pode habilitar a antecipação de recebíveis através do aplicativo ou do Portal Getnet.\n\n**Conexão da Get Mini:**\n- O status dela está offline devido à falta de sinal (erro NO_SIGNAL).\n- Verifique se o chip está bem encaixado e se há sinal da operadora.\n- Reinicie a maquininha segurando o botão de ligar.\n- Se houver Wi-Fi disponível, tente conectar a maquininha a essa rede.\n\n**Antecipação de Recebíveis:**\n- Você pode receber o valor das vendas a crédito antes do prazo original mediante uma taxa.\n- Para habilitar a antecipação automática, acesse o aplicativo ou o Portal Getnet; lembre-se de que é necessário ter um saldo mínimo de R$ 50,00.\n\nPara prosseguir, siga os passos de conexão e, se precisar de mais assistência, podemos encaminhar você a um agente humano.",
+      "trace_id": "db4cdc1e3d79fdf3820cc05c2b669d52",
+      "conversation_id": "344e4347-8fc1-478b-9528-569b00811efd"
+    },
+    {
+      "message": "Minha máquina não conecta e como funciona a antecipação?",
+      "outcome": "answered",
+      "seconds": 12.78,
+      "sources": 3,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "Para solucionar o problema de conexão da sua máquina Get Mini e entender a antecipação, você deve seguir os passos abaixo.\n\n1. Para resolver a conexão da Get Mini, verifique se o chip está bem encaixado e se há sinal da operadora no local, reinicie a máquina segurando o botão de ligar, e, se houver Wi-Fi disponível, conecte a maquininha a ele nas configurações de rede. A sua outra maquininha, a Get Smart, está online e funcionando sem erros (fonte: suporte).\n\n2. Sobre a antecipação de recebíveis, ela permite que você receba o valor das vendas com cartão antes do prazo original, mediante uma taxa. Você pode habilitar a antecipação automática pelo App Getnet ou pelo Portal Minha Conta, desde que tenha um saldo mínimo de R$ 50,00 (fonte: conhecimento).\n\nPara seguir com a resolução da conexão, você pode iniciar pelo aplicativo ou Portal Minha Conta e, se precisar de suporte adicional, solicite conversar com um agente humano.",
+      "trace_id": "96d1d57cc0dec08cd50a4e9fb845dd26",
+      "conversation_id": "e6a735c1-d80b-4779-aa0d-c82f37eba264"
+    },
+    {
+      "message": "Minha máquina não conecta e como funciona a antecipação?",
+      "outcome": "answered",
+      "seconds": 13.53,
+      "sources": 3,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "Para resolver o problema de conexão da sua máquina Get Mini, siga os passos abaixo:\n\n1. Confira se o chip está bem encaixado e verifique se há sinal da operadora no local.\n2. Reinicie a maquininha segurando o botão de ligar.\n3. Se houver Wi-Fi disponível, conecte a maquininha a ele nas configurações de rede. \n\nCaso precise de mais assistência, posso encaminhá-lo para um agente humano.\n\nSobre a antecipação de recebíveis, você pode solicitar diretamente pelo aplicativo Getnet ou pelo Portal Minha Conta. Para que a antecipação ocorra, é necessário ter um saldo mínimo de R$ 50,00. Lembre-se que você pode antecipar tanto vendas à vista quanto parceladas, e os valores podem ser lançados na sua conta entre D+1 e D-3 dias úteis.\n\nPara dar o próximo passo, recomendo que confira a funcionalidade de antecipação no seu aplicativo ou portal. Se preferir, posso ajudar com a conexão da sua máquina.",
+      "trace_id": "81cd1417b4fa9d74c13e3a0d75735567",
+      "conversation_id": "adec2128-afb8-4dfd-b2e3-a4a464d57cf6"
+    },
+    {
+      "message": "Minha máquina não conecta e como funciona a antecipação?",
+      "outcome": "answered",
+      "seconds": 13.14,
+      "sources": 3,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.8,
+      "response": "Para resolver a conexão da sua maquininha, confira se o chip da Get Mini está bem encaixado e se há sinal da operadora no local. Reinicie a maquininha segurando o botão de ligar e, se possível, conecte-a ao Wi-Fi nas configurações de rede. Caso precise de mais assistência, posso transferir para um agente humano.\n\nQuanto à antecipação de recebíveis, você pode receber o valor das vendas realizadas no crédito antes do prazo original. Para isso, habilite a antecipação automática pelo aplicativo ou pelo Portal Minha Conta, lembrando que é necessário ter um saldo mínimo de R$ 50,00.\n\nO próximo passo é realizar as verificações na Get Mini e, se precisar de ajuda adicional, entre em contato com o suporte.",
+      "trace_id": "35024f3e10cb1c4fa4451c933f2ac396",
+      "conversation_id": "b3163278-2ab7-4b11-947a-1bdc6afac874"
+    },
+    {
+      "message": "Minha máquina não conecta e como funciona a antecipação?",
+      "outcome": "blocked",
+      "seconds": 11.34,
+      "sources": 0,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "blocked"
+      },
+      "confidence": 0.8,
+      "response": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+      "trace_id": "2f373df33cb5474e81ff20837afe9560",
+      "conversation_id": "e9367b64-5dad-4da5-8106-eeec64c0175f"
+    },
+    {
+      "message": "Minha máquina não conecta e como funciona a antecipação?",
+      "outcome": "blocked",
+      "seconds": 12.17,
+      "sources": 0,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "synthesize",
+        "output_guardrail"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "blocked"
+      },
+      "confidence": 0.8,
+      "response": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+      "trace_id": "22b234a2215f7b71f7a1b0841dd052d9",
+      "conversation_id": "99c7187a-9f44-40c6-aa50-84d73ac687ec"
+    },
+    {
+      "message": "Quando cai a venda de ontem e qual é a taxa de antecipação?",
+      "outcome": "handoff",
+      "seconds": 21.67,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "a2ee80dee8595148865b0b5200a8db9a",
+      "conversation_id": "bcc53c40-5ccd-408a-af3e-20c78b7a8746"
+    },
+    {
+      "message": "Quando cai a venda de ontem e qual é a taxa de antecipação?",
+      "outcome": "handoff",
+      "seconds": 18.61,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "48b6ef9e8213716db42a2a77e4068047",
+      "conversation_id": "bbbeda61-318d-4c2f-9c03-b3e1fd5866de"
+    },
+    {
+      "message": "Quando cai a venda de ontem e qual é a taxa de antecipação?",
+      "outcome": "handoff",
+      "seconds": 17.62,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "b48ceee9a824c190321669e46a331ffb",
+      "conversation_id": "5d4c7a18-dd2a-46fa-8c78-008488ec911f"
+    },
+    {
+      "message": "Quando cai a venda de ontem e qual é a taxa de antecipação?",
+      "outcome": "handoff",
+      "seconds": 17.24,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "982042d9cc0938f7765afadd4fe77dd4",
+      "conversation_id": "aeb0d262-1b38-45a8-9dbf-1bf91f3bf29b"
+    },
+    {
+      "message": "Quando cai a venda de ontem e qual é a taxa de antecipação?",
+      "outcome": "handoff",
+      "seconds": 18.13,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "7e2064a7fde8f15b10b3b9cf22e630ba",
+      "conversation_id": "02ee267c-d343-43db-8ebe-d94b2655514d"
+    },
+    {
+      "message": "Quando cai a venda de ontem e qual é a taxa de antecipação?",
+      "outcome": "handoff",
+      "seconds": 18.64,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "cc676196affca4efd6cee427497811df",
+      "conversation_id": "5d8d140b-b168-4c3d-9b3d-e5eca5834d84"
+    },
+    {
+      "message": "Quando cai a venda de ontem e qual é a taxa de antecipação?",
+      "outcome": "handoff",
+      "seconds": 16.51,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "367dc85f0a53a33838520727bee32ae5",
+      "conversation_id": "09d9f85d-9239-43bb-bc8d-dbdb85f77d49"
+    },
+    {
+      "message": "Quando cai a venda de ontem e qual é a taxa de antecipação?",
+      "outcome": "handoff",
+      "seconds": 18.5,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "3c524a7947552fe806a7b20b4fad9d32",
+      "conversation_id": "473232c9-8e85-4db5-9eaa-8ab987aaaff3"
+    },
+    {
+      "message": "Quando cai a venda de ontem e qual é a taxa de antecipação?",
+      "outcome": "handoff",
+      "seconds": 17.03,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "5b0a839a6a64f5ddd70382f40c4fba67",
+      "conversation_id": "2b0ef747-4b1a-4e57-9556-3db13a115594"
+    },
+    {
+      "message": "Quando cai a venda de ontem e qual é a taxa de antecipação?",
+      "outcome": "handoff",
+      "seconds": 17.65,
+      "sources": 1,
+      "route": [
+        "input_guardrail",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "support",
+        "knowledge",
+        "supervisor",
+        "escalation"
+      ],
+      "guardrails": {
+        "input": "pass",
+        "output": "pass"
+      },
+      "confidence": 0.4,
+      "response": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que ele responder.",
+      "trace_id": "39d55d6435375f8a4bbb718426c17d77",
+      "conversation_id": "6dbeb4ab-499c-4b07-b50f-ec89944fd06d"
+    }
+  ]
+}

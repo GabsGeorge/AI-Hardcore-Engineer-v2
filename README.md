@@ -10,8 +10,8 @@ na própria máquina — não há dependência de Python ou `make` no host.**
 > **Status**: spec **001** (multi-agent) com as 180 tasks fechadas e spec **002-web-ui** com
 > as 105 fechadas (a última, T056, reenvio do fluxo sem duplicar, em 2026-11-28:
 > [docs/limitations.md](docs/limitations.md) §6).
-> Testes: **808** no backend (pytest: 430 de unidade, 59 de contrato, 192 de integração, 107 de
-> segurança, 20 de repositório/infra; 805 passam e 3 são pulados),
+> Testes: **819** no backend (pytest: 430 de unidade, 59 de contrato, 203 de integração, 107 de
+> segurança, 20 de repositório/infra; 816 passam e 3 são pulados),
 > **148** no frontend (Vitest) e **27** E2E (Playwright: 17 contra a stack real e 10 com a api
 > simulada no navegador; mais 6 visuais
 > pulados por padrão). Os 21 cenários do golden set também rodam no CI, com o modelo roteirizado.
@@ -102,7 +102,7 @@ teste consegue chamar a OpenAI ou o site da Getnet por acidente.
 |---|---|---|---|
 | Unidade | regras puras: `decide` do supervisor, máscara de PII, heurísticas do guardrail, chunking, RRF, checagem do eval, canal de eventos | 430 | `tests/unit/` |
 | Contrato | formato de `/v1/chat` e `/v1/chat/stream`, idempotência, validação, fuzz de payload | 59 | `tests/contract/` |
-| Integração do grafo | grafo, Postgres e Redis reais, com **LLM fake determinístico** | 192 | `tests/integration/` |
+| Integração do grafo | grafo, Postgres e Redis reais, com **LLM fake determinístico** | 203 | `tests/integration/` |
 | Segurança | IDOR, CSRF, RBAC, injeção direta/indireta/identidade, PII em logs e spans, limites | 107 | `tests/security/` |
 | Repositório/infra | Dockerfile, compose, observabilidade, coerência docs ↔ código, sem stubs, nginx | 20 | `tests/*.py` |
 | Frontend | componentes e hooks da SPA (Vitest + Testing Library) | 148 | `apps/web/src/**/*.test.ts(x)` |
