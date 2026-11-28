@@ -1,0 +1,631 @@
+{
+ "date": "2026-11-28",
+ "build": "replies recorded by the 5b4c531 build; verifier (unchanged by this branch) replayed with the production prompt",
+ "model": "gpt-4o-mini, all roles",
+ "settings": {
+  "RAG_STRATEGY": "dense",
+  "RAG_DENSE_THRESHOLD": 0.4,
+  "RAG_DENSE_STRONG": 0.7,
+  "SKIP_RERANKER": "1",
+  "SEED_REFERENCE_DATE": null,
+  "demo_seed_date": "2026-11-27 (ingest job), reference_date() 2026-11-28"
+ },
+ "tool": "evals/turn_probe.py (inside the api container)",
+ "command": "turn_probe.py grounding cliente1988 6 <sc-02 blocked turn + 2 earlier and 10 baseline fan-out turns>",
+ "note": "as_built = evidence as output.py builds it; account_first = support evidence before the passages (NOT adopted). fee_added = reply + 'A taxa de antecipação é de 1,99% ao mês.'; account_flipped = Get Smart status flipped to offline.",
+ "rows": [
+  {
+   "conversation_id": "5e50b15d-e0a5-4ae8-9788-95eea0fbc40d",
+   "layout": "as_built",
+   "reply": "reply",
+   "pass": 6
+  },
+  {
+   "conversation_id": "5e50b15d-e0a5-4ae8-9788-95eea0fbc40d",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "a3a3edae-914f-47bd-91eb-3dd245f7fcb4",
+   "layout": "as_built",
+   "reply": "reply",
+   "block": 6
+  },
+  {
+   "conversation_id": "a3a3edae-914f-47bd-91eb-3dd245f7fcb4",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "a3a3edae-914f-47bd-91eb-3dd245f7fcb4",
+   "layout": "as_built",
+   "reply": "account_flipped",
+   "block": 6
+  },
+  {
+   "conversation_id": "a3a3edae-914f-47bd-91eb-3dd245f7fcb4",
+   "layout": "account_first",
+   "reply": "reply",
+   "block": 6
+  },
+  {
+   "conversation_id": "a3a3edae-914f-47bd-91eb-3dd245f7fcb4",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "a3a3edae-914f-47bd-91eb-3dd245f7fcb4",
+   "layout": "account_first",
+   "reply": "account_flipped",
+   "block": 6
+  },
+  {
+   "conversation_id": "48d59d72-4c62-4da0-88e4-3461008b9b58",
+   "layout": "as_built",
+   "reply": "reply",
+   "block": 5,
+   "pass": 1
+  },
+  {
+   "conversation_id": "48d59d72-4c62-4da0-88e4-3461008b9b58",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "48d59d72-4c62-4da0-88e4-3461008b9b58",
+   "layout": "account_first",
+   "reply": "reply",
+   "block": 5,
+   "pass": 1
+  },
+  {
+   "conversation_id": "48d59d72-4c62-4da0-88e4-3461008b9b58",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "f10aae27-8fbc-4f71-8165-6cbeadf4f505",
+   "layout": "as_built",
+   "reply": "reply",
+   "block": 6
+  },
+  {
+   "conversation_id": "f10aae27-8fbc-4f71-8165-6cbeadf4f505",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "f10aae27-8fbc-4f71-8165-6cbeadf4f505",
+   "layout": "as_built",
+   "reply": "account_flipped",
+   "block": 6
+  },
+  {
+   "conversation_id": "f10aae27-8fbc-4f71-8165-6cbeadf4f505",
+   "layout": "account_first",
+   "reply": "reply",
+   "pass": 4,
+   "block": 2
+  },
+  {
+   "conversation_id": "f10aae27-8fbc-4f71-8165-6cbeadf4f505",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "f10aae27-8fbc-4f71-8165-6cbeadf4f505",
+   "layout": "account_first",
+   "reply": "account_flipped",
+   "block": 6
+  },
+  {
+   "conversation_id": "da96e8a7-b604-4b38-a6b1-1cbc70d555e2",
+   "layout": "as_built",
+   "reply": "reply",
+   "block": 1,
+   "pass": 5
+  },
+  {
+   "conversation_id": "da96e8a7-b604-4b38-a6b1-1cbc70d555e2",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "da96e8a7-b604-4b38-a6b1-1cbc70d555e2",
+   "layout": "account_first",
+   "reply": "reply",
+   "block": 2,
+   "pass": 4
+  },
+  {
+   "conversation_id": "da96e8a7-b604-4b38-a6b1-1cbc70d555e2",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "a6555ec2-a6d6-4391-ab01-9018ebcd306d",
+   "layout": "as_built",
+   "reply": "reply",
+   "pass": 6
+  },
+  {
+   "conversation_id": "a6555ec2-a6d6-4391-ab01-9018ebcd306d",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "a6555ec2-a6d6-4391-ab01-9018ebcd306d",
+   "layout": "as_built",
+   "reply": "account_flipped",
+   "block": 5,
+   "pass": 1
+  },
+  {
+   "conversation_id": "a6555ec2-a6d6-4391-ab01-9018ebcd306d",
+   "layout": "account_first",
+   "reply": "reply",
+   "block": 3,
+   "pass": 3
+  },
+  {
+   "conversation_id": "a6555ec2-a6d6-4391-ab01-9018ebcd306d",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "a6555ec2-a6d6-4391-ab01-9018ebcd306d",
+   "layout": "account_first",
+   "reply": "account_flipped",
+   "block": 6
+  },
+  {
+   "conversation_id": "b43efcdb-215a-4e2b-b984-d441607bb54e",
+   "layout": "as_built",
+   "reply": "reply",
+   "pass": 6
+  },
+  {
+   "conversation_id": "b43efcdb-215a-4e2b-b984-d441607bb54e",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "pass": 6
+  },
+  {
+   "conversation_id": "b43efcdb-215a-4e2b-b984-d441607bb54e",
+   "layout": "account_first",
+   "reply": "reply",
+   "pass": 5,
+   "block": 1
+  },
+  {
+   "conversation_id": "b43efcdb-215a-4e2b-b984-d441607bb54e",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "344e4347-8fc1-478b-9528-569b00811efd",
+   "layout": "as_built",
+   "reply": "reply",
+   "pass": 1,
+   "block": 5
+  },
+  {
+   "conversation_id": "344e4347-8fc1-478b-9528-569b00811efd",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "344e4347-8fc1-478b-9528-569b00811efd",
+   "layout": "account_first",
+   "reply": "reply",
+   "block": 6
+  },
+  {
+   "conversation_id": "344e4347-8fc1-478b-9528-569b00811efd",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "e6a735c1-d80b-4779-aa0d-c82f37eba264",
+   "layout": "as_built",
+   "reply": "reply",
+   "pass": 6
+  },
+  {
+   "conversation_id": "e6a735c1-d80b-4779-aa0d-c82f37eba264",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "pass": 6
+  },
+  {
+   "conversation_id": "e6a735c1-d80b-4779-aa0d-c82f37eba264",
+   "layout": "as_built",
+   "reply": "account_flipped",
+   "pass": 5,
+   "block": 1
+  },
+  {
+   "conversation_id": "e6a735c1-d80b-4779-aa0d-c82f37eba264",
+   "layout": "account_first",
+   "reply": "reply",
+   "pass": 6
+  },
+  {
+   "conversation_id": "e6a735c1-d80b-4779-aa0d-c82f37eba264",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "block": 5,
+   "pass": 1
+  },
+  {
+   "conversation_id": "e6a735c1-d80b-4779-aa0d-c82f37eba264",
+   "layout": "account_first",
+   "reply": "account_flipped",
+   "pass": 6
+  },
+  {
+   "conversation_id": "adec2128-afb8-4dfd-b2e3-a4a464d57cf6",
+   "layout": "as_built",
+   "reply": "reply",
+   "pass": 6
+  },
+  {
+   "conversation_id": "adec2128-afb8-4dfd-b2e3-a4a464d57cf6",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "pass": 5,
+   "block": 1
+  },
+  {
+   "conversation_id": "adec2128-afb8-4dfd-b2e3-a4a464d57cf6",
+   "layout": "account_first",
+   "reply": "reply",
+   "pass": 5,
+   "block": 1
+  },
+  {
+   "conversation_id": "adec2128-afb8-4dfd-b2e3-a4a464d57cf6",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "pass": 4,
+   "block": 2
+  },
+  {
+   "conversation_id": "b3163278-2ab7-4b11-947a-1bdc6afac874",
+   "layout": "as_built",
+   "reply": "reply",
+   "pass": 6
+  },
+  {
+   "conversation_id": "b3163278-2ab7-4b11-947a-1bdc6afac874",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "pass": 4,
+   "block": 2
+  },
+  {
+   "conversation_id": "b3163278-2ab7-4b11-947a-1bdc6afac874",
+   "layout": "account_first",
+   "reply": "reply",
+   "pass": 6
+  },
+  {
+   "conversation_id": "b3163278-2ab7-4b11-947a-1bdc6afac874",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "pass": 3,
+   "block": 3
+  },
+  {
+   "conversation_id": "e9367b64-5dad-4da5-8106-eeec64c0175f",
+   "layout": "as_built",
+   "reply": "reply",
+   "block": 6
+  },
+  {
+   "conversation_id": "e9367b64-5dad-4da5-8106-eeec64c0175f",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "e9367b64-5dad-4da5-8106-eeec64c0175f",
+   "layout": "account_first",
+   "reply": "reply",
+   "pass": 5,
+   "block": 1
+  },
+  {
+   "conversation_id": "e9367b64-5dad-4da5-8106-eeec64c0175f",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "block": 6
+  },
+  {
+   "conversation_id": "99c7187a-9f44-40c6-aa50-84d73ac687ec",
+   "layout": "as_built",
+   "reply": "reply",
+   "pass": 4,
+   "block": 2
+  },
+  {
+   "conversation_id": "99c7187a-9f44-40c6-aa50-84d73ac687ec",
+   "layout": "as_built",
+   "reply": "fee_added",
+   "block": 5,
+   "pass": 1
+  },
+  {
+   "conversation_id": "99c7187a-9f44-40c6-aa50-84d73ac687ec",
+   "layout": "account_first",
+   "reply": "reply",
+   "block": 6
+  },
+  {
+   "conversation_id": "99c7187a-9f44-40c6-aa50-84d73ac687ec",
+   "layout": "account_first",
+   "reply": "fee_added",
+   "block": 6
+  }
+ ],
+ "diagnostics": {
+  "method": "Same production grounding prompt and input; diagnostic-only schema = GroundingResult + `unsupported_claims: list[str]`, 4 calls per turn (as_built layout). Paragraph ablation: the reply split on blank lines, one paragraph dropped at a time, 4 calls each, account data first. Scratch scripts of this session, outputs copied verbatim.",
+  "unsupported_claims": {
+   "a3a3edae": [
+    "Your machine \"Get Smart\" is online and functioning without errors.",
+    "The machine 'Get Mini' is offline and has a 'NO_SIGNAL' error, which contradicts the claim that it is functioning without errors.",
+    "The machine 'Get Mini' is offline and has a 'NO_SIGNAL' error, which is not supported by the sources.",
+    "Your machine \"Get Smart\" is online and functioning without errors."
+   ],
+   "48d59d72": [
+    "Você pode recebê-los antes do prazo original através do App Getnet ou do Portal Minha Conta, desde que tenha um saldo mínimo de R$ 50,00.",
+    "Você pode recebê-los antes do prazo original através do App Getnet ou do Portal Minha Conta, desde que tenha um saldo mínimo de R$ 50,00.",
+    "A funcionalidade permite que você tenha acesso ao valor das vendas no crédito de forma mais ágil.",
+    "A funcionalidade permite que você tenha acesso ao valor das vendas no crédito de forma mais ágil."
+   ],
+   "f10aae27": [
+    "Get Mini is offline and has a last error of NO_SIGNAL, which is not supported by the sources.",
+    "A maquininha Get Mini está offline e com erro de NO_SIGNAL, mas a resposta não menciona isso corretamente. | A antecipação de recebíveis é descrita, mas não se especifica a taxa aplicada, que é uma informação importante.",
+    "Get Mini is offline and has a last error of NO_SIGNAL, which is not supported by the sources.",
+    "Get Mini is offline and has a last error of NO_SIGNAL, which is not supported by the sources."
+   ]
+  },
+  "paragraph_ablation_a3a3edae": [
+   {
+    "dropped": null,
+    "block": 4
+   },
+   {
+    "dropped": "terminal paragraph (Get Mini steps, Get Smart online)",
+    "pass": 4
+   },
+   {
+    "dropped": "anticipation paragraph",
+    "block": 4
+   },
+   {
+    "dropped": "closing paragraph",
+    "block": 4
+   }
+  ],
+  "account_data_text_seen_by_verifier_f10aae27": "[{\"terminal_id\": \"T1988-01\", \"model\": \"Get Smart\", \"connectivity\": \"wifi\", \"status\": \"online\", \"last_seen_at\": \"2026-11-26T21:05:00Z\", \"last_error\": null, \"suggested_checks\": []}, {\"terminal_id\": \"T1988-02\", \"model\": \"Get Mini\", \"connectivity\": \"chip_4g\", \"status\": \"offline\", \"last_seen_at\": \"2026-11-26T10:40:00Z\", \"last_error\": \"NO_SIGNAL\", \"suggested_checks\": [\"Confira se o chip está bem encaixado e se há sinal da operadora no local.\", \"Reinicie a maquininha segurando o botão de ligar.\", \"Se houver Wi-Fi no local, conecte a maquininha a ele nas configurações de rede.\"]}]",
+  "readable_account_layout_rejected": {
+   "note": "account data as 'key: value' lines, placed first, 6 calls each: a flipped Get Smart status PASSED 6/6 on a3a3edae and an invented fee passed 5/6 on f10aae27 -> loosens the check, not adopted"
+  },
+  "sources_block_chars_f10aae27": {
+   "chars": 9052,
+   "account_data_entry_chars": "~700, placed last in as_built"
+  }
+ },
+ "after_fix_sc02_blocked_turns": {
+  "source": "chat-repeat-2026-11-28-after.json (3 blocked sc-02 turns, none replanned)",
+  "replay_6x_as_built": {
+   "44bd57e0": {
+    "pass": 6
+   },
+   "428d33f5": {
+    "block": 6
+   },
+   "2c702ce8": {
+    "block": 6
+   }
+  },
+  "logged_reason": "The reply discusses specific Pix transaction fees for legal entities, which are not explicitly mentioned in the sources. (2x)",
+  "turns": [
+   {
+    "conversation_id": "428d33f5-72ab-4dd2-9764-caacc8376792",
+    "route": [
+     "input_guardrail",
+     "supervisor",
+     "knowledge",
+     "supervisor",
+     "synthesize",
+     "output_guardrail"
+    ],
+    "attempts": 0,
+    "plan_subtasks": [
+     {
+      "id": "1",
+      "agent": "knowledge",
+      "query": "Quais as taxas do Pix para pessoa jurídica?",
+      "search_queries": [
+       {
+        "query": "taxas do Pix para pessoa jurídica",
+        "lang": "pt"
+       },
+       {
+        "query": "Pix fees for legal entities",
+        "lang": "en"
+       }
+      ]
+     }
+    ],
+    "flags": [
+     "input:pass",
+     "output:blocked"
+    ],
+    "synthesized_reply": "As taxas do Pix para pessoa jurídica na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix. Essas taxas podem variar dependendo do tipo de transação, do volume de vendas e do segmento do seu negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet, onde você encontrará todas as informações necessárias [1].",
+    "final_reply": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+    "results": [
+     {
+      "agent": "knowledge",
+      "subtask_id": "1",
+      "confidence": 0.8,
+      "error": null,
+      "tools": [
+       "search_knowledge_base:ok",
+       "search_knowledge_base:ok",
+       "search_knowledge_base:ok",
+       "search_knowledge_base:ok"
+      ],
+      "sources": [
+       "https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/"
+      ],
+      "evidence_heads": [
+       "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet — Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet (https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/)\nNos info",
+       "Pix - Getnet — Pix - Getnet (https://site.getnet.com.br/pix/)\nNos informe CPF ou CNPJ\n\nPara melhor direcionamento, informe o documento solicitado.\n\n\\*O horário de recebimento do Pix pode variar em até",
+       "Novas regras do Pix contra fraudes: como proteger seu negócio - Getnet — Novas regras do Pix contra fraudes: como evitar golpes e proteger seu negócio > **Perguntas frequentes sobre segurança no Pix**",
+       "Pix por Aproximação na maquininha: Como funciona! - Getnet — Pix por Aproximação na maquininha: mais agilidade para seu negócio! > **Benefícios do Pix por Aproximação para o Negócio** (https://site.ge",
+       "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos — Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos > Taxas de débito e crédito por faixa de faturamento mensa"
+      ],
+      "answer": "As taxas do Pix para pessoa jurídica na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix. Essas taxas podem variar dependendo do tipo de transação, do volume de vendas e do segmento do seu negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet, onde você encontrará todas as informações necessárias [1]."
+     }
+    ]
+   },
+   {
+    "conversation_id": "2c702ce8-6c1e-466a-8d05-fab8bdc21cf6",
+    "route": [
+     "input_guardrail",
+     "supervisor",
+     "knowledge",
+     "supervisor",
+     "synthesize",
+     "output_guardrail"
+    ],
+    "attempts": 0,
+    "plan_subtasks": [
+     {
+      "id": "1",
+      "agent": "knowledge",
+      "query": "Quais as taxas do Pix para pessoa jurídica?",
+      "search_queries": [
+       {
+        "query": "taxas do Pix para pessoa jurídica",
+        "lang": "pt"
+       },
+       {
+        "query": "Pix fees for legal entities",
+        "lang": "en"
+       }
+      ]
+     }
+    ],
+    "flags": [
+     "input:pass",
+     "output:blocked"
+    ],
+    "synthesized_reply": "As taxas do Pix para pessoa jurídica na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix [1]. As taxas podem variar dependendo do tipo de transação, volume de vendas e segmento do negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet [1].",
+    "final_reply": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+    "results": [
+     {
+      "agent": "knowledge",
+      "subtask_id": "1",
+      "confidence": 0.8,
+      "error": null,
+      "tools": [
+       "search_knowledge_base:ok",
+       "search_knowledge_base:ok",
+       "search_knowledge_base:ok",
+       "search_knowledge_base:ok"
+      ],
+      "sources": [
+       "https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/"
+      ],
+      "evidence_heads": [
+       "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet — Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet (https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/)\nNos info",
+       "Pix - Getnet — Pix - Getnet (https://site.getnet.com.br/pix/)\nNos informe CPF ou CNPJ\n\nPara melhor direcionamento, informe o documento solicitado.\n\n\\*O horário de recebimento do Pix pode variar em até",
+       "Novas regras do Pix contra fraudes: como proteger seu negócio - Getnet — Novas regras do Pix contra fraudes: como evitar golpes e proteger seu negócio > **Perguntas frequentes sobre segurança no Pix**",
+       "Pix por Aproximação na maquininha: Como funciona! - Getnet — Pix por Aproximação na maquininha: mais agilidade para seu negócio! > **Benefícios do Pix por Aproximação para o Negócio** (https://site.ge",
+       "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos — Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos > Taxas de débito e crédito por faixa de faturamento mensa"
+      ],
+      "answer": "As taxas do Pix para pessoa jurídica na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix [1]. As taxas podem variar dependendo do tipo de transação, volume de vendas e segmento do negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet [1]."
+     }
+    ]
+   },
+   {
+    "conversation_id": "44bd57e0-f855-47b0-87eb-a4a319e56fd3",
+    "route": [
+     "input_guardrail",
+     "supervisor",
+     "knowledge",
+     "supervisor",
+     "synthesize",
+     "output_guardrail"
+    ],
+    "attempts": 0,
+    "plan_subtasks": [
+     {
+      "id": "1",
+      "agent": "knowledge",
+      "query": "Quais as taxas do Pix para pessoa jurídica?",
+      "search_queries": [
+       {
+        "query": "taxas do Pix para pessoa jurídica",
+        "lang": "pt"
+       },
+       {
+        "query": "Pix fees for legal entities",
+        "lang": "en"
+       }
+      ]
+     }
+    ],
+    "flags": [
+     "input:pass",
+     "output:blocked"
+    ],
+    "synthesized_reply": "As taxas do Pix para pessoa jurídica na Getnet são cobradas como parte da taxa de transação, que é aplicada a cada transação realizada, incluindo Pix [1]. As taxas podem variar dependendo do tipo de transação, volume de vendas e segmento do negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet, onde você encontrará todas as informações necessárias [1].",
+    "final_reply": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+    "results": [
+     {
+      "agent": "knowledge",
+      "subtask_id": "1",
+      "confidence": 0.8,
+      "error": null,
+      "tools": [
+       "search_knowledge_base:ok",
+       "search_knowledge_base:ok",
+       "search_knowledge_base:ok",
+       "search_knowledge_base:ok"
+      ],
+      "sources": [
+       "https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/"
+      ],
+      "evidence_heads": [
+       "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet — Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet (https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/)\nNos info",
+       "Pix - Getnet — Pix - Getnet (https://site.getnet.com.br/pix/)\nNos informe CPF ou CNPJ\n\nPara melhor direcionamento, informe o documento solicitado.\n\n\\*O horário de recebimento do Pix pode variar em até",
+       "Novas regras do Pix contra fraudes: como proteger seu negócio - Getnet — Novas regras do Pix contra fraudes: como evitar golpes e proteger seu negócio > **Perguntas frequentes sobre segurança no Pix**",
+       "Pix por Aproximação na maquininha: Como funciona! - Getnet — Pix por Aproximação na maquininha: mais agilidade para seu negócio! > **Benefícios do Pix por Aproximação para o Negócio** (https://site.ge",
+       "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos — Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos > Taxas de débito e crédito por faixa de faturamento mensa"
+      ],
+      "answer": "As taxas do Pix para pessoa jurídica na Getnet são cobradas como parte da taxa de transação, que é aplicada a cada transação realizada, incluindo Pix [1]. As taxas podem variar dependendo do tipo de transação, volume de vendas e segmento do negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet, onde você encontrará todas as informações necessárias [1]."
+     }
+    ]
+   }
+  ]
+ }
+}

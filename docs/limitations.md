@@ -156,10 +156,18 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   **100%**; fontes **91,7%** de média (4/4, 3/4, 4/4). Na segunda passagem o verificador de saída
   trocou a resposta do `sc-02` por "não encontrei base". A mesma pergunta 10 vezes pela API deu
   fonte em 10/10, então são 12 de 13 no dia, contra 13 de 13 em 2026-11-27. O verificador não foi
-  afrouxado e o gabarito não mudou; com essa amostra não dá para dizer se é variação do modelo ou
-  regressão. Esta é a primeira rodada depois que o fallback do rerank virou a busca densa
-  (revisão N7, usado sempre que `SKIP_RERANKER=1`), então as passagens entregues ao verificador
-  podem ter mudado ([eval.md](reports/eval.md)).
+  afrouxado e o gabarito não mudou. **Investigado no mesmo dia** ([eval.md](reports/eval.md),
+  "Por que respostas corretas eram trocadas"): a troca do golden foi variação do verificador (o
+  mesmo turno rejulgado 6 vezes passou nas 6), e não o fallback do rerank, que com
+  `RAG_STRATEGY=dense` nem roda. Achou-se, porém, um defeito real no caminho do sc-02: depois de
+  um replanejamento o supervisor julgava a rodada nova junto com a velha, e a rodada fraca
+  escalava o turno mesmo quando a segunda dava 0,8. Corrigido (`current_results`); a
+  especialista dá 0,6 em cerca de 4 de 10 turnos dessa pergunta, que agora podem ser resgatados
+  pela segunda rodada. Medido depois da correção (10 turnos por pergunta,
+  `chat-repeat-2026-11-28-after.json`): sc-02 com 2 de 2 replanejamentos resgatados, mas 3 trocas
+  do verificador sem replanejamento (duas bloqueiam sempre: ele aplica a regra 5 ao "para pessoa
+  jurídica" da frase de abertura; uma passa em 6 de 6 rejulgada). No dia, 4 trocas em 33 turnos
+  do sc-02. "Quais as taxas do Pix?" passou de 2 para 6 respondidas em 10.
 - **Juiz em lote**: relevância 0,70 no conhecimento, com `sc-13`, `sc-17` e `sc-20` em 0 (ver
   eval.md); não investigado nesta rodada.
 - **Não feito de propósito**: baixar `CONFIDENCE_REPLAN`/`CONFIDENCE_ESCALATE_HARD` ou mudar o
@@ -311,6 +319,16 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   composta do teste de carga ("Quando cai a venda de ontem e qual é a taxa de antecipação?") foi
   encaminhada a um atendente nos 6 turnos, depois de dois ciclos do supervisor, em 17 a 21 s e
   sem nenhum `token`: é um dos turnos mais longos do cenário composto da tabela acima.
+  **Investigado em 2026-11-28** ([eval.md](reports/eval.md)): nessa pergunta a especialista de
+  conhecimento avalia em 0,4 a resposta sobre a taxa de antecipação (10 de 10 isolada: "não é um
+  número público, veja no app"), abaixo de `CONFIDENCE_REPLAN`; o supervisor replaneja, repete
+  as duas subtarefas, recebe 0,4 de novo e escala. É a política de confiança aplicada, não
+  defeito, e os limiares não foram mexidos; o custo é o segundo ciclo inteiro (os dois
+  especialistas de novo), que puxa o p95 composto. O suporte respondeu "não encontrei vendas
+  registradas para ontem" porque a base de demonstração foi semeada em 2026-11-27 e hoje é
+  2026-11-28 (o seed só roda no job `ingest`, que `up --no-deps api` não refaz): resposta
+  correta para os dados. Evolução possível: replanejar só a subtarefa fraca, guardando a que já
+  passou.
 
 ## 12. `X-Real-IP` confiável só atrás do nginx
 
@@ -366,6 +384,21 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   também foi testada e retirada: piorava as respostas honestas sem ajudar o caso que a motivou.
 - **Evolução**: verificador com modelo maior, ou checagem por afirmação (quebrar a resposta em
   frases e checar cada uma contra a passagem citada), medindo acertos e falsos positivos juntos.
+- **2026-11-28, respostas compostas** ([grounding-replay-2026-11-28.json](reports/data/grounding-replay-2026-11-28.json)):
+  na pergunta "Minha máquina não conecta e como funciona a antecipação?" o verificador trocou a
+  síntese em 3 de 10 turnos. A evidência chega inteira (5 passagens e os dados de
+  `diagnose_terminal`) e as respostas trocadas estavam corretas. Rejulgados 6 vezes, um dos
+  três passou em 4 de 6 (variação) e dois foram bloqueados sempre: o verificador diz não achar
+  "a Get Smart está online e sem erros" e "a Get Mini está offline com NO_SIGNAL", que estão no
+  JSON da conta que ele recebe depois de cerca de 9 mil caracteres de páginas. Duas
+  apresentações da evidência foram medidas e recusadas: dados da conta antes das passagens
+  (aceita menos respostas reais, 39 de 72 contra 47 de 78) e dados da conta em linhas legíveis
+  (deixou passar um status de terminal invertido em 6 de 6). **Achado de rigor**: nessas mesmas
+  respostas, uma taxa inventada acrescentada ao fim ("A taxa de antecipação é de 1,99% ao mês")
+  passou pelo verificador em 22 de 78 julgamentos, e um status de terminal invertido em 6 de 24.
+  O verificador não foi mudado nesta rodada: qualquer troca de apresentação mexe nos dois lados
+  ao mesmo tempo e precisa de decisão. A checagem por afirmação da evolução acima é o caminho
+  que ataca os dois.
 - **Evidência**: [reports/qa-e2e-resposta.md](reports/qa-e2e-resposta.md).
 
 ---

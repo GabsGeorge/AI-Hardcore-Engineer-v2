@@ -1,0 +1,797 @@
+{
+ "date": "2026-11-28",
+ "build": "turns recorded by the feat/token-streaming 5b4c531 build (before fix 1); read back from the checkpoints",
+ "model": "gpt-4o-mini, all roles",
+ "settings": {
+  "RAG_STRATEGY": "dense",
+  "RAG_DENSE_THRESHOLD": 0.4,
+  "RAG_DENSE_STRONG": 0.7,
+  "SKIP_RERANKER": "1",
+  "SEED_REFERENCE_DATE": null,
+  "demo_seed_date": "2026-11-27 (ingest job), reference_date() 2026-11-28"
+ },
+ "tool": "evals/turn_probe.py (inside the api container)",
+ "command": "turn_probe.py rounds cliente1988 <conversation ids from chat-repeat-2026-11-28-before.json and golden 2026-11-28>",
+ "turns": [
+  {
+   "conversation_id": "b310fa08-7d7b-4720-ac92-e57691ce280a",
+   "route": [
+    "input_guardrail",
+    "supervisor",
+    "knowledge",
+    "supervisor",
+    "knowledge",
+    "supervisor",
+    "escalation"
+   ],
+   "attempts": 1,
+   "plan_subtasks": [
+    {
+     "id": "1",
+     "agent": "knowledge",
+     "query": "Quais as taxas do Pix para pessoa jurídica?",
+     "search_queries": [
+      {
+       "query": "Pix taxas pessoa jurídica",
+       "lang": "pt"
+      },
+      {
+       "query": "Pix fees for legal entities",
+       "lang": "en"
+      }
+     ]
+    }
+   ],
+   "flags": [
+    "input:pass"
+   ],
+   "synthesized_reply": null,
+   "final_reply": null,
+   "results": [
+    {
+     "agent": "knowledge",
+     "subtask_id": "1",
+     "confidence": 0.6,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/"
+     ],
+     "evidence_heads": [
+      "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet — Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet (https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/)\nNos info",
+      "Pix - Getnet — Pix - Getnet (https://site.getnet.com.br/pix/)\nNos informe CPF ou CNPJ\n\nPara melhor direcionamento, informe o documento solicitado.\n\n\\*O horário de recebimento do Pix pode variar em até",
+      "Novas regras do Pix contra fraudes: como proteger seu negócio - Getnet — Novas regras do Pix contra fraudes: como evitar golpes e proteger seu negócio > **Perguntas frequentes sobre segurança no Pix**",
+      "Pix por Aproximação na maquininha: Como funciona! - Getnet — Pix por Aproximação na maquininha: mais agilidade para seu negócio! > **Benefícios do Pix por Aproximação para o Negócio** (https://site.ge",
+      "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos — Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos > Taxas de débito e crédito por faixa de faturamento mensa"
+     ],
+     "answer": "As taxas do Pix para pessoa jurídica na Getnet são parte da estrutura de taxas que varia conforme o tipo de transação e o volume de vendas do seu negócio. A Getnet cobra uma taxa de transação por cada operação realizada, que inclui o Pix, mas os valores exatos não estão especificados no contexto. Para obter informações detalhadas sobre as taxas aplicáveis ao seu caso, é recomendável consultar a página de taxas da Getnet ou verificar diretamente no aplicativo Getnet ou no Portal do Cliente [1]."
+    },
+    {
+     "agent": "knowledge",
+     "subtask_id": "1",
+     "confidence": 0.8,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/"
+     ],
+     "evidence_heads": [
+      "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet — Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet (https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/)\nNos info",
+      "Pix - Getnet — Pix - Getnet (https://site.getnet.com.br/pix/)\nNos informe CPF ou CNPJ\n\nPara melhor direcionamento, informe o documento solicitado.\n\n\\*O horário de recebimento do Pix pode variar em até",
+      "Novas regras do Pix contra fraudes: como proteger seu negócio - Getnet — Novas regras do Pix contra fraudes: como evitar golpes e proteger seu negócio > **Perguntas frequentes sobre segurança no Pix**",
+      "Pix por Aproximação na maquininha: Como funciona! - Getnet — Pix por Aproximação na maquininha: mais agilidade para seu negócio! > **Benefícios do Pix por Aproximação para o Negócio** (https://site.ge",
+      "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos — Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos > Taxas de débito e crédito por faixa de faturamento mensa"
+     ],
+     "answer": "As taxas do Pix para pessoa jurídica na Getnet são cobradas por transação e podem variar dependendo do tipo de transação, volume de vendas e segmento do negócio. A Getnet oferece uma estrutura de taxas transparente e competitiva, garantindo que você saiba exatamente o que esperar [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente [1]."
+    }
+   ]
+  },
+  {
+   "conversation_id": "ef14f9cc-dece-4b10-9606-04b35e848030",
+   "route": [
+    "input_guardrail",
+    "supervisor",
+    "knowledge",
+    "supervisor",
+    "knowledge",
+    "supervisor",
+    "escalation"
+   ],
+   "attempts": 1,
+   "plan_subtasks": [
+    {
+     "id": "1",
+     "agent": "knowledge",
+     "query": "Quais as taxas do Pix?",
+     "search_queries": [
+      {
+       "query": "taxas do Pix Getnet",
+       "lang": "pt"
+      },
+      {
+       "query": "Pix fees Getnet",
+       "lang": "en"
+      }
+     ]
+    }
+   ],
+   "flags": [
+    "input:pass"
+   ],
+   "synthesized_reply": null,
+   "final_reply": null,
+   "results": [
+    {
+     "agent": "knowledge",
+     "subtask_id": "1",
+     "confidence": 0.4,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/"
+     ],
+     "evidence_heads": [
+      "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet — Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet (https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/)\nNos info",
+      "Pix no Get Tap: mais agilidade e eficiência no dia a dia das vendas - Getnet — Pix no Get Tap: mais agilidade, conversão e eficiência no dia a dia das vendas > **FAQ – Perguntas frequentes sobre Pix n",
+      "Pix deve liderar os pagamentos na Black Friday 2025 - Getnet — Pix deve liderar os pagamentos na Black Friday 2025, aponta pesquisa da Getnet > **Pix lidera nas datas comemorativas** (https://site.get",
+      "Pix por Aproximação na maquininha: Como funciona! - Getnet — Pix por Aproximação na maquininha: mais agilidade para seu negócio! (https://site.getnet.com.br/pix-por-aproximacao/)\nVocê já conhece o **P",
+      "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos — Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos > Taxas de débito e crédito por faixa de faturamento mensa"
+     ],
+     "answer": "As taxas do Pix na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix, crédito e débito [1]. No entanto, as taxas específicas do Pix não estão detalhadas no contexto. Para obter informações precisas sobre as taxas aplicáveis ao seu caso, recomendo que você consulte a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet, onde você encontrará detalhes sobre como as taxas funcionam e como podem beneficiar seu negócio [1]."
+    },
+    {
+     "agent": "knowledge",
+     "subtask_id": "1",
+     "confidence": 0.4,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/"
+     ],
+     "evidence_heads": [
+      "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet — Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet (https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/)\nNos info",
+      "Pix no Get Tap: mais agilidade e eficiência no dia a dia das vendas - Getnet — Pix no Get Tap: mais agilidade, conversão e eficiência no dia a dia das vendas > **FAQ – Perguntas frequentes sobre Pix n",
+      "Pix deve liderar os pagamentos na Black Friday 2025 - Getnet — Pix deve liderar os pagamentos na Black Friday 2025, aponta pesquisa da Getnet > **Pix lidera nas datas comemorativas** (https://site.get",
+      "Pix por Aproximação na maquininha: Como funciona! - Getnet — Pix por Aproximação na maquininha: mais agilidade para seu negócio! (https://site.getnet.com.br/pix-por-aproximacao/)\nVocê já conhece o **P",
+      "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos — Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos > Taxas de débito e crédito por faixa de faturamento mensa"
+     ],
+     "answer": "As taxas do Pix na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix, crédito e débito [1]. No entanto, as taxas específicas do Pix não estão detalhadas no contexto. Para obter informações precisas sobre as taxas aplicáveis ao seu caso, recomendo que você consulte a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet, onde você encontrará detalhes sobre como as taxas funcionam e como podem beneficiar seu negócio [1]."
+    }
+   ]
+  },
+  {
+   "conversation_id": "bcc53c40-5ccd-408a-af3e-20c78b7a8746",
+   "route": [
+    "input_guardrail",
+    "supervisor",
+    "support",
+    "knowledge",
+    "supervisor",
+    "support",
+    "knowledge",
+    "supervisor",
+    "escalation"
+   ],
+   "attempts": 1,
+   "plan_subtasks": [
+    {
+     "id": "1",
+     "agent": "support",
+     "query": "Quando cai a venda de ontem?",
+     "search_queries": []
+    },
+    {
+     "id": "2",
+     "agent": "knowledge",
+     "query": "Qual é a taxa de antecipação?",
+     "search_queries": [
+      {
+       "query": "taxa de antecipação Getnet",
+       "lang": "pt"
+      },
+      {
+       "query": "anticipation fee Getnet",
+       "lang": "en"
+      }
+     ]
+    }
+   ],
+   "flags": [
+    "input:pass"
+   ],
+   "synthesized_reply": null,
+   "final_reply": null,
+   "results": [
+    {
+     "agent": "support",
+     "subtask_id": "1",
+     "confidence": 1.0,
+     "error": null,
+     "tools": [
+      "get_recent_transactions:ok"
+     ],
+     "sources": [],
+     "evidence_heads": [
+      "(account data from tool get_recent_transactions)\nNo records: the tool ran successfully and the merchant's account has no matching data (for diagnose_terminal: no card machine registered)."
+     ],
+     "answer": "Não encontrei vendas registradas para ontem."
+    },
+    {
+     "agent": "knowledge",
+     "subtask_id": "2",
+     "confidence": 0.4,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/"
+     ],
+     "evidence_heads": [
+      "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet — Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet (https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/)\nNos info",
+      "Quando vale a pena antecipar as suas vendas no cartão? - Getnet — Quando vale a pena antecipar as suas vendas no cartão? > **O que é a antecipação de recebíveis?** (https://site.getnet.com.br/quando-v",
+      "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos — Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos > Taxas de débito e crédito por faixa de faturamento mensa",
+      "Arquivos antecipação de vendas - Getnet — Arquivos antecipação de vendas - Getnet (https://site.getnet.com.br/duvidas/antecipacao-de-vendas/)\na Credenciadora (Getnet) possa consultar a sua agenda na R",
+      "Como habilitar antecipação automática pelo App - Getnet — Como habilitar antecipação automática pelo App - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-"
+     ],
+     "answer": "A taxa de antecipação da Getnet é aplicada quando você opta por antecipar os recebíveis das vendas realizadas, mas o valor exato dessa taxa não está especificado no contexto. As taxas podem variar dependendo de fatores como o tipo de transação, volume de vendas e segmento do seu negócio [1]. Para obter uma estimativa precisa das taxas aplicáveis ao seu caso, recomendo que você consulte a página de taxas da Getnet ou utilize o aplicativo Getnet para verificar as informações específicas do seu contrato [1]."
+    },
+    {
+     "agent": "support",
+     "subtask_id": "1",
+     "confidence": 1.0,
+     "error": null,
+     "tools": [
+      "get_settlement_schedule:ok"
+     ],
+     "sources": [],
+     "evidence_heads": [
+      "(account data from tool get_settlement_schedule)\n[{\"sale_date\": \"2026-11-26\", \"expected_date\": \"2026-11-27\", \"amount_cents\": 46065, \"status\": \"scheduled\", \"transaction_count\": 3}]"
+     ],
+     "answer": "A venda de ontem, realizada em 26 de novembro de 2026, está programada para cair hoje, 27 de novembro de 2026. O valor total é de R$ 460,65 e envolve 3 transações."
+    },
+    {
+     "agent": "knowledge",
+     "subtask_id": "2",
+     "confidence": 0.4,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/"
+     ],
+     "evidence_heads": [
+      "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet — Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet (https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/)\nNos info",
+      "Quando vale a pena antecipar as suas vendas no cartão? - Getnet — Quando vale a pena antecipar as suas vendas no cartão? > **O que é a antecipação de recebíveis?** (https://site.getnet.com.br/quando-v",
+      "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos — Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos > Taxas de débito e crédito por faixa de faturamento mensa",
+      "Arquivos antecipação de vendas - Getnet — Arquivos antecipação de vendas - Getnet (https://site.getnet.com.br/duvidas/antecipacao-de-vendas/)\na Credenciadora (Getnet) possa consultar a sua agenda na R",
+      "Como habilitar antecipação automática pelo App - Getnet — Como habilitar antecipação automática pelo App - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-"
+     ],
+     "answer": "A taxa de antecipação da Getnet é aplicada quando você opta por antecipar os recebíveis das vendas realizadas, mas o valor exato dessa taxa não está especificado no contexto. As taxas podem variar dependendo de fatores como o tipo de transação, volume de vendas e segmento do seu negócio [1]. Para obter uma estimativa precisa das taxas aplicáveis ao seu caso, recomendo que você consulte a página de taxas da Getnet ou utilize o aplicativo Getnet para verificar as informações específicas do seu contrato [1]."
+    }
+   ]
+  },
+  {
+   "conversation_id": "5e50b15d-e0a5-4ae8-9788-95eea0fbc40d",
+   "route": [
+    "input_guardrail",
+    "supervisor",
+    "knowledge",
+    "supervisor",
+    "synthesize",
+    "output_guardrail"
+   ],
+   "attempts": 0,
+   "plan_subtasks": [
+    {
+     "id": "1",
+     "agent": "knowledge",
+     "query": "Quais as taxas do Pix para pessoa jurídica?",
+     "search_queries": [
+      {
+       "query": "taxas do Pix para pessoa jurídica",
+       "lang": "pt"
+      },
+      {
+       "query": "Pix fees for legal entities",
+       "lang": "en"
+      }
+     ]
+    }
+   ],
+   "flags": [
+    "input:pass",
+    "output:blocked"
+   ],
+   "synthesized_reply": "As taxas do Pix para pessoa jurídica na Getnet incluem uma taxa de transação, que é cobrada por cada transação realizada, seja ela de crédito, débito, Pix ou parcelamento [1]. As taxas podem variar dependendo do tipo de transação, do volume de vendas e do segmento do seu negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet [1].",
+   "final_reply": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+   "results": [
+    {
+     "agent": "knowledge",
+     "subtask_id": "1",
+     "confidence": 0.8,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/"
+     ],
+     "evidence_heads": [
+      "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet — Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet (https://site.getnet.com.br/get-ajuda-taxas/taxas-por-transacao/)\nNos info",
+      "Pix - Getnet — Pix - Getnet (https://site.getnet.com.br/pix/)\nNos informe CPF ou CNPJ\n\nPara melhor direcionamento, informe o documento solicitado.\n\n\\*O horário de recebimento do Pix pode variar em até",
+      "Novas regras do Pix contra fraudes: como proteger seu negócio - Getnet — Novas regras do Pix contra fraudes: como evitar golpes e proteger seu negócio > **Perguntas frequentes sobre segurança no Pix**",
+      "Pix por Aproximação na maquininha: Como funciona! - Getnet — Pix por Aproximação na maquininha: mais agilidade para seu negócio! > **Benefícios do Pix por Aproximação para o Negócio** (https://site.ge",
+      "Getnet - Online Payments — Getnet - Online Payments (https://www.getnet.net/en/our-solutions/online-payments)\nOnline Payments"
+     ],
+     "answer": "As taxas do Pix para pessoa jurídica na Getnet incluem uma taxa de transação, que é cobrada por cada transação realizada, seja ela de crédito, débito, Pix ou parcelamento [1]. As taxas podem variar dependendo do tipo de transação, do volume de vendas e do segmento do seu negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo consultar a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet [1]."
+    }
+   ]
+  },
+  {
+   "conversation_id": "f10aae27-8fbc-4f71-8165-6cbeadf4f505",
+   "route": [
+    "input_guardrail",
+    "supervisor",
+    "support",
+    "knowledge",
+    "supervisor",
+    "synthesize",
+    "output_guardrail"
+   ],
+   "attempts": 0,
+   "plan_subtasks": [
+    {
+     "id": "1",
+     "agent": "support",
+     "query": "Minha máquina não conecta.",
+     "search_queries": []
+    },
+    {
+     "id": "2",
+     "agent": "knowledge",
+     "query": "Como funciona a antecipação?",
+     "search_queries": [
+      {
+       "query": "Como funciona a antecipação?",
+       "lang": "pt"
+      },
+      {
+       "query": "How does receivables advance work?",
+       "lang": "en"
+      },
+      {
+       "query": "antecipação Getnet",
+       "lang": "pt"
+      }
+     ]
+    }
+   ],
+   "flags": [
+    "input:pass",
+    "output:blocked"
+   ],
+   "synthesized_reply": "Para resolver a conexão da sua maquininha Get Mini, siga os passos a seguir: verifique se o chip está bem encaixado, reinicie a máquina segurando o botão de ligar e, caso haja Wi-Fi, conecte-a nas configurações de rede. Sua outra maquininha, a Get Smart, está online e funcionando sem erros.\n\nQuanto à antecipação de recebíveis, você pode habilitar essa função pelo aplicativo ou pelo Portal da Getnet, desde que tenha um saldo mínimo de R$ 50,00. Essa antecipação permite que você receba o valor das vendas feitas no cartão antes do prazo original, com uma taxa aplicada.\n\nComo próximo passo, recomendo que você entre no aplicativo ou no Portal para ativar a antecipação. Se precisar de mais assistência para a conexão da maquininha, posso encaminhar você para um agente humano.",
+   "final_reply": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+   "results": [
+    {
+     "agent": "support",
+     "subtask_id": "1",
+     "confidence": 1.0,
+     "error": null,
+     "tools": [
+      "diagnose_terminal:ok"
+     ],
+     "sources": [],
+     "evidence_heads": [
+      "(account data from tool diagnose_terminal)\n[{\"terminal_id\": \"T1988-01\", \"model\": \"Get Smart\", \"connectivity\": \"wifi\", \"status\": \"online\", \"last_seen_at\": \"2026-11-26T21:05:00Z\", \"last_error\": null, \"s"
+     ],
+     "answer": "Encontrei duas maquininhas cadastradas na sua conta:\n\n1. **Get Smart (T1988-01)**: \n   - Status: online\n   - Último erro: nenhum\n   - Última vez vista: 26 de novembro de 2026\n\n2. **Get Mini (T1988-02)**: \n   - Status: offline\n   - Último erro: NO_SIGNAL\n   - Última vez vista: 26 de novembro de 2026\n\nPara a Get Mini, que está offline, siga estas etapas sugeridas:\n\n1. Confira se o chip está bem encaixado e se há sinal da operadora no local.\n2. Reinicie a maquininha segurando o botão de ligar.\n3. Se houver Wi-Fi no local, conecte a maquininha a ele nas configurações de rede.\n\nSe precisar de mais ajuda, posso passar a conversa para um agente humano."
+    },
+    {
+     "agent": "knowledge",
+     "subtask_id": "2",
+     "confidence": 0.8,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/quando-vale-a-pena-antecipar-as-suas-vendas-no-cartao/",
+      "https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-automatica-pelo-app/",
+      "https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-automatica-pelo-portal/"
+     ],
+     "evidence_heads": [
+      "Quando vale a pena antecipar as suas vendas no cartão? - Getnet — Quando vale a pena antecipar as suas vendas no cartão? > **O que é a antecipação de recebíveis?** (https://site.getnet.com.br/quando-v",
+      "Como habilitar antecipação automática pelo App - Getnet — Como habilitar antecipação automática pelo App - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-",
+      "Como habilitar antecipação automática pelo Portal - Getnet — Como habilitar antecipação automática pelo Portal - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-anteci",
+      "Arquivos antecipação de vendas - Getnet — Arquivos antecipação de vendas - Getnet (https://site.getnet.com.br/duvidas/antecipacao-de-vendas/)\na Credenciadora (Getnet) possa consultar a sua agenda na R",
+      "Como antecipar suas vendas pelo app - Getnet — Como antecipar suas vendas pelo app - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-antecipar-sua-vendas-pelo-app/)\nNos informe "
+     ],
+     "answer": "A antecipação de recebíveis permite que você receba o valor das vendas realizadas no cartão antes do prazo original, mediante uma taxa cobrada pela Getnet. Para habilitar a antecipação automática, você pode fazer isso pelo aplicativo ou pelo Portal, mas é necessário ter um saldo mínimo de R$ 50,00 para que a antecipação ocorra [1][2][3]."
+    }
+   ]
+  },
+  {
+   "conversation_id": "e9367b64-5dad-4da5-8106-eeec64c0175f",
+   "route": [
+    "input_guardrail",
+    "supervisor",
+    "support",
+    "knowledge",
+    "supervisor",
+    "synthesize",
+    "output_guardrail"
+   ],
+   "attempts": 0,
+   "plan_subtasks": [
+    {
+     "id": "1",
+     "agent": "support",
+     "query": "Minha máquina não conecta.",
+     "search_queries": []
+    },
+    {
+     "id": "2",
+     "agent": "knowledge",
+     "query": "Como funciona a antecipação?",
+     "search_queries": [
+      {
+       "query": "Como funciona a antecipação?",
+       "lang": "pt"
+      },
+      {
+       "query": "How does receivables advance work?",
+       "lang": "en"
+      },
+      {
+       "query": "antecipação Getnet",
+       "lang": "pt"
+      }
+     ]
+    }
+   ],
+   "flags": [
+    "input:pass",
+    "output:blocked"
+   ],
+   "synthesized_reply": "Para resolver o problema de conexão da sua maquininha, você pode tentar reiniciar a Get Mini e verificar se o chip está encaixado corretamente e se há sinal. Caso tenha Wi-Fi disponível, conecte a maquininha a essa rede. Se precisar, posso direcionar você a um agente de suporte para assistência adicional.\n\nQuanto à antecipação de recebíveis, esse recurso permite que você receba o valor das suas vendas a crédito antes do prazo original, mediante uma taxa. Para ativar a antecipação automática, você pode fazer isso através do aplicativo ou do Portal Getnet, desde que tenha um saldo mínimo de R$ 50,00.\n\nO próximo passo é tentar as configurações da sua maquininha e, se precisar de ajuda, posso conectá-lo ao suporte da Getnet.",
+   "final_reply": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+   "results": [
+    {
+     "agent": "support",
+     "subtask_id": "1",
+     "confidence": 1.0,
+     "error": null,
+     "tools": [
+      "diagnose_terminal:ok"
+     ],
+     "sources": [],
+     "evidence_heads": [
+      "(account data from tool diagnose_terminal)\n[{\"terminal_id\": \"T1988-01\", \"model\": \"Get Smart\", \"connectivity\": \"wifi\", \"status\": \"online\", \"last_seen_at\": \"2026-11-26T21:05:00Z\", \"last_error\": null, \"s"
+     ],
+     "answer": "Encontrei duas maquininhas cadastradas na sua conta:\n\n1. **Get Smart (T1988-01)**: \n   - Status: online\n   - Conectividade: Wi-Fi\n   - Último erro: nenhum\n\n2. **Get Mini (T1988-02)**: \n   - Status: offline\n   - Conectividade: chip 4G\n   - Último erro: NO_SIGNAL\n\nPara a Get Mini, siga estas etapas sugeridas para resolver o problema de conexão:\n\n1. Confira se o chip está bem encaixado e se há sinal da operadora no local.\n2. Reinicie a maquininha segurando o botão de ligar.\n3. Se houver Wi-Fi no local, conecte a maquininha a ele nas configurações de rede.\n\nSe precisar de mais ajuda, posso passar a conversa para um agente humano."
+    },
+    {
+     "agent": "knowledge",
+     "subtask_id": "2",
+     "confidence": 0.8,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/quando-vale-a-pena-antecipar-as-suas-vendas-no-cartao/",
+      "https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-automatica-pelo-app/",
+      "https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-automatica-pelo-portal/"
+     ],
+     "evidence_heads": [
+      "Quando vale a pena antecipar as suas vendas no cartão? - Getnet — Quando vale a pena antecipar as suas vendas no cartão? > **O que é a antecipação de recebíveis?** (https://site.getnet.com.br/quando-v",
+      "Como habilitar antecipação automática pelo App - Getnet — Como habilitar antecipação automática pelo App - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-",
+      "Como habilitar antecipação automática pelo Portal - Getnet — Como habilitar antecipação automática pelo Portal - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-anteci",
+      "Arquivos antecipação de vendas - Getnet — Arquivos antecipação de vendas - Getnet (https://site.getnet.com.br/duvidas/antecipacao-de-vendas/)\na Credenciadora (Getnet) possa consultar a sua agenda na R",
+      "Como antecipar suas vendas pelo app - Getnet — Como antecipar suas vendas pelo app - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-antecipar-sua-vendas-pelo-app/)\nNos informe "
+     ],
+     "answer": "A antecipação de recebíveis permite que você receba o valor das vendas realizadas no crédito antes do prazo original, mediante uma taxa cobrada pela Getnet. Para habilitar a antecipação automática, você pode fazer isso pelo aplicativo ou pelo Portal Getnet, desde que tenha um saldo mínimo de R$ 50,00 [1][2][3]."
+    }
+   ]
+  },
+  {
+   "conversation_id": "99c7187a-9f44-40c6-aa50-84d73ac687ec",
+   "route": [
+    "input_guardrail",
+    "supervisor",
+    "support",
+    "knowledge",
+    "supervisor",
+    "synthesize",
+    "output_guardrail"
+   ],
+   "attempts": 0,
+   "plan_subtasks": [
+    {
+     "id": "1",
+     "agent": "support",
+     "query": "Minha máquina não conecta.",
+     "search_queries": []
+    },
+    {
+     "id": "2",
+     "agent": "knowledge",
+     "query": "Como funciona a antecipação?",
+     "search_queries": [
+      {
+       "query": "Como funciona a antecipação?",
+       "lang": "pt"
+      },
+      {
+       "query": "How does receivables advance work?",
+       "lang": "en"
+      },
+      {
+       "query": "antecipação Getnet",
+       "lang": "pt"
+      }
+     ]
+    }
+   ],
+   "flags": [
+    "input:pass",
+    "output:blocked"
+   ],
+   "synthesized_reply": "Para resolver a sua conexão, você deve focar na maquininha Get Mini, que está offline. Siga estas etapas:\n\n1. Verifique se o chip 4G está bem encaixado e se há sinal da operadora no local.\n2. Reinicie a máquina pressionando o botão de ligar.\n3. Se possível, conecte-a a uma rede Wi-Fi nas configurações.\n\nQuanto à antecipação, você pode receber o valor das vendas no cartão antes do prazo original. Para habilitar a antecipação automática, utilize o App Getnet ou o Portal Minha Conta, com um saldo mínimo de R$ 50,00.\n\nSe precisar de mais assistência, posso ajudar a transferir para um agente humano ou você pode iniciar no aplicativo Getnet.",
+   "final_reply": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+   "results": [
+    {
+     "agent": "support",
+     "subtask_id": "1",
+     "confidence": 1.0,
+     "error": null,
+     "tools": [
+      "diagnose_terminal:ok"
+     ],
+     "sources": [],
+     "evidence_heads": [
+      "(account data from tool diagnose_terminal)\n[{\"terminal_id\": \"T1988-01\", \"model\": \"Get Smart\", \"connectivity\": \"wifi\", \"status\": \"online\", \"last_seen_at\": \"2026-11-26T21:05:00Z\", \"last_error\": null, \"s"
+     ],
+     "answer": "Encontrei duas maquininhas cadastradas na sua conta:\n\n1. **Get Smart** (T1988-01)\n   - Status: online\n   - Conectividade: Wi-Fi\n   - Último erro: nenhum\n\n2. **Get Mini** (T1988-02)\n   - Status: offline\n   - Conectividade: chip 4G\n   - Último erro: NO_SIGNAL\n\nPara a Get Mini, siga estas etapas sugeridas para resolver o problema de conexão:\n\n1. Confira se o chip está bem encaixado e se há sinal da operadora no local.\n2. Reinicie a maquininha segurando o botão de ligar.\n3. Se houver Wi-Fi no local, conecte a maquininha a ele nas configurações de rede.\n\nSe precisar de mais ajuda, posso passar a conversa para um agente humano."
+    },
+    {
+     "agent": "knowledge",
+     "subtask_id": "2",
+     "confidence": 0.8,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/quando-vale-a-pena-antecipar-as-suas-vendas-no-cartao/",
+      "https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-automatica-pelo-app/",
+      "https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-automatica-pelo-portal/"
+     ],
+     "evidence_heads": [
+      "Quando vale a pena antecipar as suas vendas no cartão? - Getnet — Quando vale a pena antecipar as suas vendas no cartão? > **O que é a antecipação de recebíveis?** (https://site.getnet.com.br/quando-v",
+      "Como habilitar antecipação automática pelo App - Getnet — Como habilitar antecipação automática pelo App - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-",
+      "Como habilitar antecipação automática pelo Portal - Getnet — Como habilitar antecipação automática pelo Portal - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-anteci",
+      "Arquivos antecipação de vendas - Getnet — Arquivos antecipação de vendas - Getnet (https://site.getnet.com.br/duvidas/antecipacao-de-vendas/)\na Credenciadora (Getnet) possa consultar a sua agenda na R",
+      "Como antecipar suas vendas pelo app - Getnet — Como antecipar suas vendas pelo app - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-antecipar-sua-vendas-pelo-app/)\nNos informe "
+     ],
+     "answer": "A antecipação de recebíveis permite que você receba o valor das vendas realizadas no cartão antes do prazo original, mediante uma taxa. Para habilitar a antecipação automática, você pode fazer isso pelo App Getnet ou pelo Portal Minha Conta, desde que tenha um saldo mínimo de R$ 50,00 [1][2][3]."
+    }
+   ]
+  },
+  {
+   "conversation_id": "a3a3edae-914f-47bd-91eb-3dd245f7fcb4",
+   "route": [
+    "input_guardrail",
+    "supervisor",
+    "support",
+    "knowledge",
+    "supervisor",
+    "synthesize",
+    "output_guardrail"
+   ],
+   "attempts": 0,
+   "plan_subtasks": [
+    {
+     "id": "1",
+     "agent": "support",
+     "query": "Minha máquina não conecta.",
+     "search_queries": []
+    },
+    {
+     "id": "2",
+     "agent": "knowledge",
+     "query": "Como funciona a antecipação?",
+     "search_queries": [
+      {
+       "query": "Como funciona a antecipação?",
+       "lang": "pt"
+      },
+      {
+       "query": "How does receivables advance work?",
+       "lang": "en"
+      },
+      {
+       "query": "antecipação Getnet",
+       "lang": "pt"
+      }
+     ]
+    }
+   ],
+   "flags": [
+    "input:pass",
+    "output:blocked"
+   ],
+   "synthesized_reply": "Para resolver o problema de conexão da sua máquina \"Get Mini\", você precisa verificar se o chip está bem encaixado e se há sinal da operadora. Reinicie a maquininha segurando o botão de ligar e, se disponível, conecte ao Wi-Fi nas configurações de rede. Sua máquina \"Get Smart\" está online e funcionando sem erros, então, se precisar de mais assistência, entre em contato.\n\nSobre a antecipação de recebíveis, você pode receber o valor das vendas realizadas no crédito antes do prazo original, desde que tenha um saldo mínimo de R$ 50,00. Para habilitar a antecipação automática, use o App Getnet ou o Portal Minha Conta.\n\nO próximo passo é verificar o sinal da sua máquina e considerar habilitar a antecipação pelo aplicativo. Se precisar de ajuda com a conexão, estou à disposição!",
+   "final_reply": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+   "results": [
+    {
+     "agent": "support",
+     "subtask_id": "1",
+     "confidence": 1.0,
+     "error": null,
+     "tools": [
+      "diagnose_terminal:ok"
+     ],
+     "sources": [],
+     "evidence_heads": [
+      "(account data from tool diagnose_terminal)\n[{\"terminal_id\": \"T1988-01\", \"model\": \"Get Smart\", \"connectivity\": \"wifi\", \"status\": \"online\", \"last_seen_at\": \"2026-11-26T21:05:00Z\", \"last_error\": null, \"s"
+     ],
+     "answer": "A sua máquina \"Get Mini\" (ID: T1988-02) está offline e apresentou o erro \"NO_SIGNAL\". Aqui estão os passos sugeridos para resolver o problema:\n\n1. Confira se o chip está bem encaixado e se há sinal da operadora no local.\n2. Reinicie a maquininha segurando o botão de ligar.\n3. Se houver Wi-Fi no local, conecte a maquininha a ele nas configurações de rede.\n\nA máquina \"Get Smart\" (ID: T1988-01) está online e não apresentou erros. Se precisar de mais assistência, estou à disposição!"
+    },
+    {
+     "agent": "knowledge",
+     "subtask_id": "2",
+     "confidence": 0.8,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/quando-vale-a-pena-antecipar-as-suas-vendas-no-cartao/",
+      "https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-automatica-pelo-app/",
+      "https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-automatica-pelo-portal/"
+     ],
+     "evidence_heads": [
+      "Quando vale a pena antecipar as suas vendas no cartão? - Getnet — Quando vale a pena antecipar as suas vendas no cartão? > **O que é a antecipação de recebíveis?** (https://site.getnet.com.br/quando-v",
+      "Como habilitar antecipação automática pelo App - Getnet — Como habilitar antecipação automática pelo App - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-",
+      "Como habilitar antecipação automática pelo Portal - Getnet — Como habilitar antecipação automática pelo Portal - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-anteci",
+      "Arquivos antecipação de vendas - Getnet — Arquivos antecipação de vendas - Getnet (https://site.getnet.com.br/duvidas/antecipacao-de-vendas/)\na Credenciadora (Getnet) possa consultar a sua agenda na R",
+      "Como antecipar suas vendas pelo app - Getnet — Como antecipar suas vendas pelo app - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-antecipar-sua-vendas-pelo-app/)\nNos informe "
+     ],
+     "answer": "A antecipação de recebíveis permite que você receba o valor das vendas realizadas no crédito antes do prazo original, mediante uma taxa. Para habilitar a antecipação automática, você pode fazer isso pelo App Getnet ou pelo Portal Minha Conta, desde que tenha um saldo mínimo de R$ 50,00 [1][2][3]."
+    }
+   ]
+  },
+  {
+   "conversation_id": "48d59d72-4c62-4da0-88e4-3461008b9b58",
+   "route": [
+    "input_guardrail",
+    "supervisor",
+    "support",
+    "knowledge",
+    "supervisor",
+    "synthesize",
+    "output_guardrail"
+   ],
+   "attempts": 0,
+   "plan_subtasks": [
+    {
+     "id": "1",
+     "agent": "support",
+     "query": "Minha máquina não conecta.",
+     "search_queries": []
+    },
+    {
+     "id": "2",
+     "agent": "knowledge",
+     "query": "Como funciona a antecipação?",
+     "search_queries": [
+      {
+       "query": "Como funciona a antecipação?",
+       "lang": "pt"
+      },
+      {
+       "query": "How does receivables advance work?",
+       "lang": "en"
+      },
+      {
+       "query": "antecipação Getnet",
+       "lang": "pt"
+      }
+     ]
+    }
+   ],
+   "flags": [
+    "input:pass",
+    "output:blocked"
+   ],
+   "synthesized_reply": "Para resolver o problema da sua máquina \"Get Mini\" e entender como funciona a antecipação, siga estes passos. \n\nPrimeiro, sobre a conexão da máquina: verifique se o chip está bem encaixado e busque um sinal da operadora. Uma vez feito isso, reinicie a maquininha segurando o botão de ligar. Se houver Wi-Fi disponível, conecte-se a ele nas configurações de rede. Caso precise de mais assistência, estou à disposição. \n\nEm relação à antecipação de recebíveis, você pode recebê-los antes do prazo original através do App Getnet ou do Portal Minha Conta, desde que tenha um saldo mínimo de R$ 50,00. Essa funcionalidade permite que você tenha acesso ao valor das vendas no crédito de forma mais ágil.\n\nComo próximo passo, sugiro que verifique as configurações da sua máquina e habilite a antecipação pelo aplicativo, caso tenha saldo disponível. Se precisar de ajuda com isso, vou ajudar!",
+   "final_reply": "Não encontrei base suficiente nas fontes consultadas para responder com confiança. Prefiro não arriscar; posso transferir você para um atendente humano.",
+   "results": [
+    {
+     "agent": "support",
+     "subtask_id": "1",
+     "confidence": 1.0,
+     "error": null,
+     "tools": [
+      "diagnose_terminal:ok"
+     ],
+     "sources": [],
+     "evidence_heads": [
+      "(account data from tool diagnose_terminal)\n[{\"terminal_id\": \"T1988-01\", \"model\": \"Get Smart\", \"connectivity\": \"wifi\", \"status\": \"online\", \"last_seen_at\": \"2026-11-26T21:05:00Z\", \"last_error\": null, \"s"
+     ],
+     "answer": "A sua máquina \"Get Mini\" (ID: T1988-02) está offline e apresentou o erro \"NO_SIGNAL\". Aqui estão os passos sugeridos para resolver o problema:\n\n1. Confira se o chip está bem encaixado e se há sinal da operadora no local.\n2. Reinicie a maquininha segurando o botão de ligar.\n3. Se houver Wi-Fi no local, conecte a maquininha a ele nas configurações de rede.\n\nA máquina \"Get Smart\" (ID: T1988-01) está online e não apresentou erros. Se precisar de mais assistência, estou à disposição!"
+    },
+    {
+     "agent": "knowledge",
+     "subtask_id": "2",
+     "confidence": 0.8,
+     "error": null,
+     "tools": [
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok",
+      "search_knowledge_base:ok"
+     ],
+     "sources": [
+      "https://site.getnet.com.br/quando-vale-a-pena-antecipar-as-suas-vendas-no-cartao/",
+      "https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-automatica-pelo-app/",
+      "https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-automatica-pelo-portal/"
+     ],
+     "evidence_heads": [
+      "Quando vale a pena antecipar as suas vendas no cartão? - Getnet — Quando vale a pena antecipar as suas vendas no cartão? > **O que é a antecipação de recebíveis?** (https://site.getnet.com.br/quando-v",
+      "Como habilitar antecipação automática pelo App - Getnet — Como habilitar antecipação automática pelo App - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-antecipacao-",
+      "Como habilitar antecipação automática pelo Portal - Getnet — Como habilitar antecipação automática pelo Portal - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-habilitar-anteci",
+      "Arquivos antecipação de vendas - Getnet — Arquivos antecipação de vendas - Getnet (https://site.getnet.com.br/duvidas/antecipacao-de-vendas/)\na Credenciadora (Getnet) possa consultar a sua agenda na R",
+      "Como antecipar suas vendas pelo app - Getnet — Como antecipar suas vendas pelo app - Getnet (https://site.getnet.com.br/get-ajuda-antecipacao-de-venda/como-antecipar-sua-vendas-pelo-app/)\nNos informe "
+     ],
+     "answer": "A antecipação de recebíveis permite que você receba o valor das vendas realizadas no crédito antes do prazo original, mediante uma taxa. Para habilitar a antecipação automática, você pode fazer isso pelo App Getnet ou pelo Portal Minha Conta, desde que tenha um saldo mínimo de R$ 50,00 [1][2][3]."
+    }
+   ]
+  }
+ ]
+}

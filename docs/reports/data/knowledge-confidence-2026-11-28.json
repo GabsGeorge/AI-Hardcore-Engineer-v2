@@ -1,0 +1,122 @@
+{
+ "date": "2026-11-28",
+ "build": "fix/answer-replacement (the knowledge specialist is unchanged by this branch)",
+ "model": "gpt-4o-mini, all roles",
+ "settings": {
+  "RAG_STRATEGY": "dense",
+  "RAG_DENSE_THRESHOLD": 0.4,
+  "RAG_DENSE_STRONG": 0.7,
+  "SKIP_RERANKER": "1",
+  "SEED_REFERENCE_DATE": null,
+  "demo_seed_date": "2026-11-27 (ingest job), reference_date() 2026-11-28"
+ },
+ "tool": "evals/turn_probe.py (inside the api container)",
+ "command": "turn_probe.py knowledge <question> 10",
+ "rows": [
+  {
+   "question": "Quais as taxas do Pix?",
+   "runs": 10,
+   "confidence": {
+    "0.4": 6,
+    "0.6": 4
+   },
+   "pages_given": {
+    "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet": 10,
+    "Pix no Get Tap: mais agilidade e eficiência no dia a dia das vendas - Getnet": 10,
+    "Pix deve liderar os pagamentos na Black Friday 2025 - Getnet": 10,
+    "Pix por Aproximação na maquininha: Como funciona! - Getnet": 10,
+    "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos": 9,
+    "Pix - Getnet": 1
+   },
+   "first_answer": "As taxas do Pix na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix, mas os valores específicos não estão detalhados no contexto. Para informações precisas sobre as taxas aplicáveis ao seu caso, é recomendado consultar a página de taxas da Getnet ou verificar no aplicativo Getnet e no Portal do Cliente [1]."
+  },
+  {
+   "question": "Qual é a taxa de antecipação?",
+   "runs": 10,
+   "confidence": {
+    "0.4": 10
+   },
+   "pages_given": {
+    "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet": 10,
+    "Quando vale a pena antecipar as suas vendas no cartão? - Getnet": 10,
+    "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos": 10,
+    "Arquivos antecipação de vendas - Getnet": 10,
+    "Como habilitar antecipação automática pelo App - Getnet": 10
+   },
+   "first_answer": "A taxa de antecipação da Getnet é aplicada quando você opta por antecipar os recebíveis das vendas realizadas, mas o valor exato dessa taxa não está especificado no contexto. As taxas podem variar dependendo de fatores como o tipo de transação, volume de vendas e segmento do seu negócio [1]. Para obter uma estimativa precisa das taxas aplicáveis ao seu caso, recomendo que você consulte a página de taxas da Getnet ou utilize o aplicativo Getnet para verificar as informações específicas do seu contrato [1]."
+  },
+  {
+   "question": "Quais as taxas do Pix para pessoa jurídica?",
+   "runs": 10,
+   "confidence": {
+    "0.8": 6,
+    "0.6": 4
+   },
+   "pages_given": {
+    "Taxas Getnet: Entenda nosso MDR (taxa por transação) - Getnet": 10,
+    "Pix - Getnet": 10,
+    "Novas regras do Pix contra fraudes: como proteger seu negócio - Getnet": 10,
+    "Pix por Aproximação na maquininha: Como funciona! - Getnet": 10,
+    "Maquininhas Getnet: taxas por faixa de faturamento, preços e recursos": 7,
+    "Getnet - Online Payments": 3
+   },
+   "first_answer": "As taxas do Pix para pessoa jurídica na Getnet são parte da taxa de transação, que é cobrada por cada transação realizada, incluindo Pix. Essas taxas podem variar dependendo do tipo de transação, do volume de vendas e do segmento do seu negócio [1]. Para obter informações detalhadas sobre as taxas específicas aplicáveis ao seu caso, recomendo que você consulte a página de taxas no aplicativo Getnet ou no Portal do Cliente Getnet, onde você encontrará todas as informações necessárias [1]."
+  }
+ ],
+ "diagnostics": {
+  "aligned_confidence_description": {
+   "method": "knowledge_node 10x with KnowledgeAnswer.confidence description replaced (harness only, not committed) by the text below",
+   "description": "how well the context supports the answer YOU WROTE: 0.8-1.0 when every claim is in the context and it gives the requested figures or steps, or, for a fee, rate, price or deadline the context says is not one public figure, says so with what it depends on and where the merchant sees their own value (rule 11); 0.4-0.7 when it covers only part; at most 0.2 only when the answer says the information was not found",
+   "Quais as taxas do Pix?": {
+    "0.4": 7,
+    "0.8": 3,
+    "note": "the 3 runs at 0.8 are the 3 where the 'Pix - Getnet' page was in the context"
+   },
+   "Qual é a taxa de antecipação?": {
+    "0.4": 10
+   },
+   "verdict": "no effect, discarded"
+  },
+  "per_query_dense_hits_pix": {
+   "method": "rewrite variants + _search_dense per query + merge_hits (calibrated scores)",
+   "Quais as taxas do Pix? (raw, lang=None)": [
+    "0.981 /pix-no-get-tap-...",
+    "0.974 /pix-lidera-pagamentos-na-black-friday/",
+    "0.970 /pix-por-aproximacao/",
+    "0.966 /pix/",
+    "0.947 /novas-regras-do-pix-contra-fraudes-..."
+   ],
+   "Pix taxas (pt)": [
+    "0.733 /todas-as-maquininhas/#offers-card",
+    "0.720 /pix/",
+    "0.717 /pix-lidera-...",
+    "0.715 /pagamentos-por-biometria-via-pix/",
+    "0.715 /pix-no-get-tap-..."
+   ],
+   "Pix fees (en)": [],
+   "Pix taxa por transação MDR Getnet (pt)": [
+    "0.901 /get-ajuda-taxas/taxas-por-transacao/",
+    "0.840 /todas-as-maquininhas/#offers-card",
+    "0.785 /cartoes-aceitos/",
+    "0.780 /pix/",
+    "0.774 /pagamentos-por-biometria-via-pix/"
+   ],
+   "merged top-5": [
+    "0.981 /pix-no-get-tap-...",
+    "0.974 /pix-lidera-...",
+    "0.970 /pix-por-aproximacao/",
+    "0.901 /get-ajuda-taxas/taxas-por-transacao/",
+    "0.840 /todas-as-maquininhas/#offers-card"
+   ]
+  },
+  "settings_of_the_measured_api": {
+   "rag_strategy": "dense",
+   "rag_dense_threshold": 0.4,
+   "rag_dense_strong": 0.7,
+   "rag_relevance_threshold": 0.3,
+   "seed_reference_date": null,
+   "reference_date()": "2026-11-28",
+   "cliente1988 transactions in DB": "2026-11-22, 2026-11-24, 4x 2026-11-26 (seeded with reference 2026-11-27)"
+  }
+ }
+}
