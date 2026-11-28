@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, AIMessageChunk
 
+from app.agents.knowledge import CITATION_URLS, renumber_markers
 from app.api.token_stream import HOLDBACK, AnswerFieldReader, TokenStream, safe_prefix
 
 pytestmark = pytest.mark.req("REQ-API-07", "REQ-GR-04")
@@ -176,3 +177,41 @@ def test_after_a_promise_the_generation_emits_nothing_more() -> None:
     events = _feed(stream, [_chunk(p) for p in _split(text, 9)], "support")
     sent = "".join(e["data"]["text"] for e in events)
     assert "reembolso" not in sent and len(sent) <= len(LONG)
+
+
+@pytest.mark.parametrize("size", [1, 3, 8, 50])
+def test_knowledge_draft_shows_the_citation_numbers_of_the_final_answer(size: int) -> None:
+    """With the real provider the specialist cites the passages it read ([4], [2]...) and the
+    final answer renumbers them to the listed sources ([1], [2]...). The draft showed the
+    specialist's numbers, which then changed at `done` (measured on 2026-11-28)."""
+    urls = ["a", "a", "b", "c"]  # passages 1 and 2 are the same page
+    answer = f"{LONG}Taxa por transação [4]. {LONG}Prazo [2][1] e [4]. {LONG}Sem fonte [9]. {LONG}"
+    final = renumber_markers(answer, urls)[0]
+    assert "transação [1]." in final and "Prazo [2] e [1]." in final and "Sem fonte ." in final
+    stream = TokenStream()
+    stream.observe_update(_plan("knowledge"))
+    args = _split(json.dumps({"answer": answer, "confidence": 0.9, "cited": [4, 2]}), size)
+    shown = ""
+    for piece in args:
+        chunk = AIMessageChunk(
+            content="",
+            id="run-k",
+            tool_call_chunks=[{"name": None, "args": piece, "id": None, "index": 0}],
+        )
+        for event in stream.feed(chunk, {"llm_role": "knowledge", CITATION_URLS: urls}):
+            assert event["event"] == "token"
+            shown += event["data"]["text"]
+            # At every step what is on screen is the beginning of the final answer.
+            assert final.startswith(shown), shown[-40:]
+    assert "[4]" not in shown and "[9]" not in shown
+    assert "transação [1]." in shown and "Prazo [2] e [1]." in shown
+    # The stream went to the end: only the held-back tail is missing.
+    assert len(final) - len(shown) <= HOLDBACK + len("lojista. ")
+
+
+def test_without_the_passages_pages_the_markers_are_left_as_written() -> None:
+    stream = TokenStream()
+    stream.observe_update(_plan("support"))
+    text = f"{LONG}Veja o extrato [4]. {LONG * 2}"
+    events = stream.feed(_chunk(text), {"llm_role": "support", CITATION_URLS: ["a"]})
+    assert "".join(e["data"]["text"] for e in events).startswith(f"{LONG}Veja o extrato [4]. ")

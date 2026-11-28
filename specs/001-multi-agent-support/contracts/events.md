@@ -26,6 +26,9 @@ descartado. Regras do servidor (`src/app/api/token_stream.py`):
   pedaços antes de a máscara vê-lo inteiro;
 - promessa financeira (estorno, reembolso, chargeback, taxa zerada) interrompe os `token` daquela
   resposta antes de a frase aparecer;
+- as citações `[n]` do rascunho já têm o número da resposta final: o especialista de conhecimento
+  cita os trechos que leu, e o servidor renumera para a lista de fontes (uma por página) com a
+  mesma função usada na resposta final, antes de enviar;
 - o fim do texto não é enviado em `token` (fica retido): o `done` sempre traz a resposta inteira;
 - `CHAT_STREAM_TOKENS=false` desliga os `token` e mantém o resto do fluxo.
 

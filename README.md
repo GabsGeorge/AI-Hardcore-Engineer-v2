@@ -10,12 +10,14 @@ na própria máquina — não há dependência de Python ou `make` no host.**
 > **Status**: spec **001** (multi-agent) com as 180 tasks fechadas e spec **002-web-ui** com
 > 104 de 105; a aberta (T056, reenvio do fluxo sem duplicar) tem o teste escrito, marcado como
 > falha esperada até a reconexão existir ([docs/limitations.md](docs/limitations.md) §6 e §7).
-> Testes: **794** no backend (pytest: 423 de unidade, 58 de contrato, 186 de integração, 107 de
-> segurança, 20 de repositório/infra; 790 passam, 3 são pulados e 1 é a falha esperada da T056),
-> **135** no frontend (Vitest) e **26** E2E (Playwright contra a stack real, mais 6 visuais
+> Testes: **802** no backend (pytest: 430 de unidade, 59 de contrato, 186 de integração, 107 de
+> segurança, 20 de repositório/infra; 798 passam, 3 são pulados e 1 é a falha esperada da T056),
+> **135** no frontend (Vitest) e **26** E2E (Playwright: 22 contra a stack real e 4 com a api
+> simulada no navegador; mais 6 visuais
 > pulados por padrão). Os 21 cenários do golden set também rodam no CI, com o modelo roteirizado.
-> Golden set com LLM real: rota exata e fontes em **100%** nas 3 passagens de 2026-11-27, acima do
-> gate de 95% — causa e números em
+> Golden set com LLM real: rota exata em **100%** nas 3 passagens de 2026-11-28, acima do gate de
+> 95%; fontes em 11 de 12 checagens (numa passagem o verificador de saída trocou a resposta da taxa
+> do Pix por "não encontrei base"; em 2026-11-27 foram 12 de 12) — causa e números em
 > [docs/reports/eval.md](docs/reports/eval.md). Quadros em
 > [specs/001-multi-agent-support/tasks.md](specs/001-multi-agent-support/tasks.md) e
 > [specs/002-web-ui/tasks.md](specs/002-web-ui/tasks.md).
@@ -98,13 +100,13 @@ teste consegue chamar a OpenAI ou o site da Getnet por acidente.
 
 | Camada | O que prova | Quantidade | Onde |
 |---|---|---|---|
-| Unidade | regras puras: `decide` do supervisor, máscara de PII, heurísticas do guardrail, chunking, RRF, checagem do eval, canal de eventos | 379 | `tests/unit/` |
-| Contrato | formato de `/v1/chat` e `/v1/chat/stream`, idempotência, validação, fuzz de payload | 37 | `tests/contract/` |
-| Integração do grafo | grafo, Postgres e Redis reais, com **LLM fake determinístico** | 146 | `tests/integration/` |
-| Segurança | IDOR, CSRF, RBAC, injeção direta/indireta/identidade, PII em logs e spans, limites | 104 | `tests/security/` |
+| Unidade | regras puras: `decide` do supervisor, máscara de PII, heurísticas do guardrail, chunking, RRF, checagem do eval, canal de eventos | 430 | `tests/unit/` |
+| Contrato | formato de `/v1/chat` e `/v1/chat/stream`, idempotência, validação, fuzz de payload | 59 | `tests/contract/` |
+| Integração do grafo | grafo, Postgres e Redis reais, com **LLM fake determinístico** | 186 | `tests/integration/` |
+| Segurança | IDOR, CSRF, RBAC, injeção direta/indireta/identidade, PII em logs e spans, limites | 107 | `tests/security/` |
 | Repositório/infra | Dockerfile, compose, observabilidade, coerência docs ↔ código, sem stubs, nginx | 20 | `tests/*.py` |
-| Frontend | componentes e hooks da SPA (Vitest + Testing Library) | 98 | `apps/web/src/**/*.test.ts(x)` |
-| E2E da UI | navegador contra a stack real (web, api, Postgres, Redis, Mailpit); só o LLM roteirizado | 19 | `apps/web/e2e/` |
+| Frontend | componentes e hooks da SPA (Vitest + Testing Library) | 135 | `apps/web/src/**/*.test.ts(x)` |
+| E2E da UI | navegador contra a stack real (web, api, Postgres, Redis, Mailpit); só o LLM roteirizado. Os 4 de falha de carregamento simulam as respostas da api no navegador | 26 | `apps/web/e2e/` |
 | Eval com LLM real | golden set de 21 cenários, 3 passagens, rota exata | manual | [docs/reports/eval.md](docs/reports/eval.md) |
 
 **Por que fakes** ([ADR 0006](docs/adr/0006-llm-fake-em-ci.md)): o modelo real não é
@@ -319,10 +321,13 @@ Todos os papéis usam `OPENAI_MODEL_PRIMARY` (`gpt-4o-mini` no `.env.example`), 
 `OPENAI_MODEL_FALLBACK` encadeado quando definido; embeddings com `text-embedding-3-small`.
 **Resposta enquanto é gerada**: o chat usa `/v1/chat/stream` e mostra o texto da resposta em
 rascunho, com o aviso "Verificando a resposta nas fontes…", até o servidor mandar a resposta
-verificada (evento `done`), que substitui o rascunho. O rascunho já sai com a máscara de PII e para
-antes de uma promessa financeira; a checagem de grounding só vale na resposta final
-([contrato](specs/001-multi-agent-support/contracts/events.md),
-[docs/limitations.md](docs/limitations.md) §11). `CHAT_STREAM_TOKENS=false` desliga.
+verificada (evento `done`), que substitui o rascunho. O rascunho já sai com a máscara de PII, com
+as citações no número da resposta final, e para antes de uma promessa financeira; a checagem de
+grounding só vale na resposta final
+([contrato](specs/001-multi-agent-support/contracts/events.md)). Com o modelo real, em pergunta
+de conhecimento, o primeiro texto apareceu em 4,6 s (mediana de 12 turnos) e a resposta
+verificada em 8,1 s ([docs/limitations.md](docs/limitations.md) §11).
+`CHAT_STREAM_TOKENS=false` desliga.
 
 `OPENAI_MODEL_CHECKS` (vazio por padrão) troca o modelo das checagens curtas (classificador de
 entrada, verificador de saída, reescrita da busca), todas ou só as de `OPENAI_MODEL_CHECKS_ROLES`.

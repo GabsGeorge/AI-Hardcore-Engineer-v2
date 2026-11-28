@@ -222,7 +222,8 @@ def set_reranker(reranker: Reranker | None) -> None:
 
 class _SkippedReranker:
     """Com SKIP_RERANKER=1, retriever.search pega esta excecao e vai direto para o
-    fallback RRF. Economiza ~500MB de modelo + numpy em maquinas apertadas."""
+    fallback do rerank (busca densa calibrada). Economiza ~500MB de modelo + numpy em maquinas
+    apertadas."""
 
     def rerank(self, query: str, passages: list[str]) -> list[tuple[int, float]]:
         raise RuntimeError("rerank disabled via SKIP_RERANKER")

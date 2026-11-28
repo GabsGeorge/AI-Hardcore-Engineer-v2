@@ -15,6 +15,10 @@ applied to the stream itself, and the rest is covered by the final event:
   in pieces before the mask can see it whole;
 - **financial promise**: the stream stops for good as soon as the text matches (the matched
   phrase is still inside the held-back tail); the final event brings the rewritten answer;
+- **citations**: the knowledge specialist cites the numbered passages it read, and the final
+  answer renumbers them to the listed sources (one per page). The same renumbering is applied
+  here, with the passages' pages that the specialist sends in the run metadata, so the draft
+  never shows a number that changes when the answer is confirmed;
 - **grounding** is a model call on the finished answer. The ``done`` event always carries the
   verified response, and the client replaces the draft with it. Until then the UI labels the
   draft as not verified yet.
@@ -28,6 +32,7 @@ from typing import Any
 
 from langchain_core.messages import AIMessageChunk
 
+from app.agents.knowledge import CITATION_URLS, renumber_markers
 from app.core.llm import STREAM_ROLES
 from app.guardrails.output import has_financial_promise
 from app.guardrails.pii import mask
@@ -132,6 +137,7 @@ class TokenStream:
         self._agents: list[str] = []
         self._generation: str | None = None  # id of the model call being shown
         self._reader: AnswerFieldReader | None = None
+        self._urls: list[str] = []  # page of each passage the visible answer may cite
         self._raw = ""
         self._sent = ""
         self._stopped = False
@@ -163,10 +169,18 @@ class TokenStream:
                 yield {"event": "token_reset", "data": {}}
             self._generation, self._raw, self._sent, self._stopped = generation, "", "", False
             self._reader = AnswerFieldReader() if role == "knowledge" else None
+            urls = metadata.get(CITATION_URLS) if role == "knowledge" else None
+            self._urls = [str(u) for u in urls] if isinstance(urls, list) else []
         if self._stopped:
             return
         self._raw += self._text(chunk)
-        prefix = safe_prefix(self._raw)
+        # Same order as the final answer: citations renumbered by the specialist, then the mask.
+        text = renumber_markers(self._raw, self._urls)[0] if self._urls else self._raw
+        prefix = safe_prefix(text)
+        if prefix is not None and self._sent.startswith(prefix):
+            # Nothing new yet. The text can also get shorter (two markers of the same page
+            # become one, a document becomes its label): what was sent is still its beginning.
+            return
         if prefix is None or not prefix.startswith(self._sent):
             # A promise, or the mask changed text already sent: say no more; `done` has the
             # final answer.

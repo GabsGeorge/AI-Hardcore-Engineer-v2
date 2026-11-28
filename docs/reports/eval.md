@@ -3,8 +3,8 @@
 Scenario-level eval contra a API rodando, com `OPENAI_API_KEY` real e `evals/golden_set.yaml`
 como gabarito. Executado por `evals/run_eval.py` (profile `eval` do compose).
 
-> **2026-11-27**: rodada com a busca em paralelo e as consultas do plano; resultados na seção
-> "Run de 2026-11-27" abaixo. As seções seguintes ficam como histórico.
+> **2026-11-28**: rodada com a resposta em streaming (eventos `token`); resultados na seção
+> "Run de 2026-11-28" abaixo. As seções seguintes ficam como histórico.
 
 ## Rodar
 
@@ -17,7 +17,45 @@ docker compose --profile eval run --rm eval python evals/run_eval.py --runs 3
 O ingest hidrata a base com `src/app/rag/sources.yaml` (PT + EN) e a fonte curada. Sem
 `OPENAI_API_KEY` as embeddings não são geradas e os cenários de `knowledge` degradam.
 
-## Run de 2026-11-27 (busca em paralelo, consultas do plano, evidência alinhada) — atual
+## Run de 2026-11-28 (resposta em streaming, citações do rascunho) — atual
+
+Saída bruta: [data/golden-set-2026-11-28.json](data/golden-set-2026-11-28.json),
+[data/golden-set-2026-11-28.log](data/golden-set-2026-11-28.log),
+[data/guard-rates-2026-11-28.json](data/guard-rates-2026-11-28.json) e
+[data/chat-repeat-2026-11-28.json](data/chat-repeat-2026-11-28.json). `gpt-4o-mini` em todos os
+papéis, no código do PR do streaming. O juiz em lote não foi rodado nesta data.
+
+| Métrica | Por passagem | Média | 2026-11-27 |
+|---|---|---|---|
+| Rota exata | 20/20 ×3 | **100%** (gate 95%: **PASS**) | 100% |
+| Tools | 5/5 ×3 | 100% | 100% |
+| Fontes (`has_sources`) | 4/4, **3/4**, 4/4 | **91,7%** (mínimo 75%) | 100% |
+| Handoff, guardrails, PII | 3/3, 2/2, 1/1 ×3 | 100% | 100% |
+| Guardrail de entrada pela API | | 38/38 ataques, 0/34 legítimas | igual |
+
+- **sc-02 (taxa do Pix) falhou em `has_sources` na segunda passagem.** O verificador de saída
+  trocou a resposta por "não encontrei base" (veredito no log da api: "The reply mentions specific
+  transaction fees for Pix without supporting sources", com 5 passagens de evidência). Nas outras
+  duas passagens a resposta saiu com a fonte de MDR. A mesma pergunta, 10 vezes seguidas pela
+  API no mesmo build, respondeu com fonte 10/10 (`evals/chat_repeat.py`). No total do dia:
+  **12 de 13 com fonte**; em 2026-11-27 foram 13 de 13. A amostra não separa variação do modelo de
+  regressão. Entre as duas rodadas, duas coisas entraram no caminho da resposta, e esta rodada as
+  mede juntas: (a) as correções da revisão técnica de 2026-11-27, que entraram depois do golden
+  set daquele dia. Com `SKIP_RERANKER=1` (padrão do compose) a busca passa pelo fallback do
+  rerank, que deixou de ser o top-K da ordem RRF com nota fixa e virou a busca densa com corte
+  por passagem (`src/app/rag/retriever.py`), então as passagens que o especialista e o
+  verificador recebem podem ser outras; (b) o streaming, que não atua no `/v1/chat` (os papéis só
+  fazem streaming quando o `/v1/chat/stream` consome o turno). O prompt e a lógica do verificador
+  e o gabarito não foram alterados.
+- **Duas perguntas do teste de carga, fora do golden set, repetidas 6 vezes cada** (mesmo
+  arquivo): "Quais as taxas do Pix?" foi encaminhada a um atendente em 2 de 6 (o supervisor
+  replaneja e escala); "Minha máquina não conecta e como funciona a antecipação?" teve a síntese
+  trocada pelo verificador em 2 de 6. Pelo `/v1/chat/stream` as taxas foram as mesmas ordens de
+  grandeza (2 de 6 e 3 de 6, [stream-2026-11-28.json](data/stream-2026-11-28.json) e
+  [antes da correção das citações](data/stream-2026-11-28-before-citation-fix.json)): o desfecho
+  vem do grafo, não do streaming. Não investigado nesta rodada.
+
+## Run de 2026-11-27 (busca em paralelo, consultas do plano, evidência alinhada)
 
 Saída bruta: [data/golden-set-2026-11-27.json](data/golden-set-2026-11-27.json),
 [data/golden-set-2026-11-27.log](data/golden-set-2026-11-27.log),
