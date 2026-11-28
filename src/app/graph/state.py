@@ -6,6 +6,7 @@ parallel specialists can write to them; the API resets them with `Overwrite` on 
 """
 
 import operator
+from collections.abc import Mapping
 from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 from langchain_core.messages import AnyMessage
@@ -112,3 +113,19 @@ class PlanModel(BaseModel):
         if set(self.route) != {s.agent for s in self.subtasks}:
             raise ValueError("route must list exactly the agents of the subtasks")
         return self
+
+
+def current_results(state: Mapping[str, Any]) -> list[AgentResult]:
+    """The results the turn is decided, answered and verified with: after a replan, only those of
+    the plan in force (plus a human operator's reply), never the round it replaced.
+
+    ``results`` accumulates over the whole turn (reducer), so after a replan it still holds the
+    first round. Judged together, the first round's confidence (the reason for the replan)
+    escalated every replanned turn: "Quais as taxas do Pix?" got 0.6 then 0.8 and went to a
+    human (docs/reports/data/chat-repeat-2026-11-28-before.json). A replanned round gets subtask
+    ids of its own (``supervisor``), so the rounds never mix."""
+    results = list(state.get("results") or [])
+    ids = {st.get("id") for st in (state.get("plan") or {}).get("subtasks") or []}
+    if not state.get("attempts") or not ids:
+        return results
+    return [r for r in results if r["subtask_id"] in ids or r["agent"] == "escalation"]

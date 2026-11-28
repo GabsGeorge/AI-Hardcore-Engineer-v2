@@ -40,7 +40,7 @@ Gerado por `scripts/check_traceability.py` (REQ-INF-04).
 | REQ-OBS-06 | T157, T158, T168 | tests/integration/test_golden_scenarios.py, tests/unit/test_eval_checks.py, tests/unit/test_eval_exact_route.py | ✅ |
 | REQ-ORC-01 | T039, T041, T051, T127, T158 | tests/integration/test_golden_scenarios.py, tests/integration/test_graph_topology.py, tests/unit/test_parallel_plan.py, tests/unit/test_readme_graph.py, tests/unit/test_supervisor_plan.py, tests/unit/test_supervisor_prompt_routing.py | ✅ |
 | REQ-ORC-02 | T091, T095, T096 | tests/integration/test_graph_parallel.py, tests/integration/test_graph_paths.py | ✅ |
-| REQ-ORC-03 | T092, T095 | tests/integration/test_graph_replan.py | ✅ |
+| REQ-ORC-03 | T092, T095 | tests/integration/test_graph_replan.py, tests/integration/test_graph_replan_round.py | ✅ |
 | REQ-ORC-04 | T009, T042, T051, T052 | tests/integration/test_graph_budget.py, tests/integration/test_graph_paths.py, tests/unit/test_config.py | ✅ |
 | REQ-ORC-05 | T038, T043, T046, T048 | tests/security/test_allowlist.py, tests/unit/test_tool_interfaces.py | ✅ |
 | REQ-ORC-06 | T012, T024, T040, T045, T053 | tests/integration/test_graph_state.py, tests/unit/test_migrations.py | ✅ |

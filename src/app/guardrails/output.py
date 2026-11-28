@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 
 from app.core.llm import get_model
 from app.core.prompts import load_prompt
-from app.graph.state import AgentState
+from app.graph.state import AgentState, current_results
 from app.guardrails.pii import mask
 from app.observability.logging import get_logger
 from app.observability.metrics import GUARDRAIL_BLOCKS
@@ -196,7 +196,7 @@ async def output_guardrail(state: AgentState) -> dict[str, Any]:
     # already carries authorized intent, so we skip this rewrite for the escalation route.
     language = _language(state)
     rewritten = False
-    results = state.get("results") or []
+    results = current_results(state)
     from_human_operator = any(r.get("agent") == "escalation" for r in results)
     if not from_human_operator and _FINANCIAL_PROMISE.search(masked_final):
         masked_final = _SAFE_REWRITE.get(language, _SAFE_REWRITE["pt"])
