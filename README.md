@@ -512,7 +512,8 @@ jornada por perfil em [apps/web/PRODUCT.md](apps/web/PRODUCT.md).
 - **O que não está entregue ou não atinge a meta**: p95 composto sob carga acima do SLO (21,4 s a
   22,3 s contra 15 s); p95 simples no limite da meta de 8 s (7,6 s numa corrida, 9,2 s na
   seguinte, com o cache de respostas verificadas); o verificador de saída troca cerca de um terço
-  das respostas compostas corretas por "não encontrei base",
+  das respostas compostas por "não encontrei base" (49 de 136 na corrida de 2026-11-29; as 5
+  trocadas que foram conferidas à mão batiam com os dados da conta),
   e recall@5 de 0,702 no conjunto de calibração (holdout: 0,967) — lista completa em
   [docs/limitations.md](docs/limitations.md).
 
