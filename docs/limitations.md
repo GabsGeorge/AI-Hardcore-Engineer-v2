@@ -254,6 +254,7 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   | 2026-11-27, busca em paralelo + consultas do plano | 16,5 s | 21,7 s | 9,4 s | 503 | 0 |
   | 2026-11-28, `main` (`ceb2df6`), sem cache | 19,8 s | 21,8 s | 10,0 s | 482 | 0 |
   | **2026-11-28, + cache de respostas verificadas (começando vazio)** | **7,6 s** | **22,3 s** | **5,3 s** | **649** | 0 |
+  | 2026-11-29, mesmo código, lojistas de carga com dados de conta | 9,2 s | 21,4 s | 5,8 s | 621 | 0 |
 
   Saídas em [reports/data/load-2026-11-26.txt](reports/data/load-2026-11-26.txt),
   [load-2026-11-26-pool30.txt](reports/data/load-2026-11-26-pool30.txt) e

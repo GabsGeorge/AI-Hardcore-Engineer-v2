@@ -18,19 +18,9 @@ batem no rate limit e viram 429.
 ```bash
 cp .env.example .env
 docker compose up -d --build api
-# Seed 20 usuarios de carga + emissao dos tokens:
-docker compose exec api python -c "
-import asyncio
-from app.db.pool import get_pool, open_pool
-from app.core.config import get_settings
-async def main():
-    await open_pool(get_settings().database_url)
-    async with get_pool().connection() as c:
-        for i in range(1, 21):
-            uid = f'k6user{i:02d}'
-            await c.execute(\"INSERT INTO users (id, role, display_name) VALUES (%s, 'merchant', %s) ON CONFLICT (id) DO NOTHING\", (uid, f'K6 User {i:02d}'))
-asyncio.run(main())
-"
+# 20 lojistas de carga com dados de conta (2 maquininhas, vendas e recebíveis, copiados do
+# lojista de demonstração `cliente1988`) + emissão dos tokens:
+docker compose exec -T api python - < evals/load_seed.py
 TOKENS=""
 for i in $(seq -w 1 20); do
   T=$(docker compose exec -T api python scripts/issue_token.py "k6user${i}" --role merchant | tail -1)
@@ -55,6 +45,72 @@ Thresholds de bloqueio (ver `deploy/k6/chat.js`):
 - Com o profile `obs` ativo, o painel "p95 latência /v1/chat" de
   `deploy/grafana/dashboards/operational.json` mostra a mesma distribuição pelo histograma
   `getnet_http_request_duration_seconds`.
+
+## Run de 2026-11-29 (lojistas de carga com dados de conta; tempo por pergunta)
+
+**O que mudou no cenário, e por quê.** Li os 204 turnos compostos gravados na corrida de
+2026-11-28 e nenhum terminava em resposta: os lojistas de carga eram linhas vazias em `users`
+(sem maquininha, sem vendas), e a outra pergunta composta pede um número que a base de
+conhecimento não tem. O cenário composto media, portanto, só caminhos de falha. Mudanças:
+
+- `evals/load_seed.py` dá a cada `k6userNN` o que um lojista tem: 2 maquininhas (uma online, uma
+  offline com `NO_SIGNAL`), as vendas dos últimos dias e os recebíveis, copiados do lojista de
+  demonstração `cliente1988`.
+- O cenário ganhou uma pergunta composta que a base responde ("Quando cai a venda de ontem e
+  como funciona a antecipação?"). A pergunta da taxa de antecipação continua, porque o caminho
+  de encaminhamento também existe em produção.
+- Cada pergunta leva a tag `q`, e o resumo do k6 traz a duração por pergunta.
+- **Os limites não mudaram**: p95 < 8 s (simples) e < 15 s (composto, sobre todas as compostas).
+
+Mesmo código da corrida anterior (`main` em `35af8d3`), 20 VUs × 5 min, `gpt-4o-mini` em todos
+os papéis, cache de respostas começando vazio.
+
+| Cenário | média | mediana | p90 | p95 | alvo |
+|---|---|---|---|---|---|
+| simples | 5,8 s | 5,1 s | 7,2 s | **9,2 s** | < 8 s ❌ |
+| composto (as 3 perguntas) | 16,0 s | 15,1 s | 20,2 s | **21,4 s** | < 15 s ❌ |
+| erros HTTP | | | | **0/621** | < 1 % ✅ |
+
+Por pergunta ([load-2026-11-29-seeded-users.txt](data/load-2026-11-29-seeded-users.txt)) e o que
+cada turno virou, lido dos checkpoints
+([outcomes-2026-11-29-seeded-users.json](data/outcomes-2026-11-29-seeded-users.json)):
+
+| Pergunta | mediana | p95 | Desfecho |
+|---|---|---|---|
+| Como funciona a antecipação? | 5,1 s | 8,1 s | 106 de 106 respondidas |
+| O que é a Get Smart? | 5,0 s | 8,0 s | 88 de 88 respondidas |
+| Como gero um link de pagamento? | 5,2 s | 8,8 s | 106 de 106 respondidas |
+| Quais as taxas do Pix? | 5,1 s | 11,0 s | 132 de 132 respondidas (3 com replanejamento) |
+| Quando cai a venda de ontem e como funciona a antecipação? | 13,5 s | 17,3 s | 54 de 81 respondidas, 27 trocadas pelo verificador |
+| Minha máquina não conecta e como funciona a antecipação? | 15,4 s | 18,5 s | 33 de 55 respondidas, 22 trocadas pelo verificador |
+| Quando cai a venda de ontem e qual é a taxa de antecipação? | 19,7 s | 23,7 s | 0 de 53 respondidas: 48 encaminhadas, 5 com resposta degradada; todas com replanejamento |
+
+**O que esta corrida mostra.**
+
+- **Dar dados aos lojistas de carga não leva o composto à meta.** As duas compostas que a base
+  responde ficaram em 17,3 s e 18,5 s de p95, com mediana de 13,5 s e 15,4 s. Um turno composto
+  encadeia quatro etapas com modelo: entrada (guardrail e plano em paralelo, 3,0 s em média), o
+  especialista de conta (4,1 s; duas chamadas), a síntese (4,6 s por chamada) e o verificador de
+  saída (1,8 s). A busca na base já roda em paralelo com o especialista de conta, e a resposta de
+  conhecimento veio do cache em 133 dos 136 turnos dessas duas perguntas. Tempos por etapa em
+  [stages-2026-11-29-seeded-users.json](data/stages-2026-11-29-seeded-users.json).
+- **A pergunta da taxa de antecipação é a mais lenta e termina sempre em atendente.** A base não
+  traz o valor da taxa; a resposta de conhecimento volta com confiança 0,4, o supervisor
+  replaneja, a segunda rodada repete o 0,4 e o turno é encaminhado (REQ-ORC-03). Em 5 dos 53
+  turnos saiu a resposta degradada no lugar do encaminhamento.
+- **O verificador de saída trocou 49 de 136 respostas compostas (36%) por "não encontrei
+  base".** Em 6 turnos avulsos feitos antes da corrida, 5 foram trocados, e as respostas
+  conferiam com os dados da conta (valor de R$ 460,65 em 3 transações, datas, máquina offline
+  com `NO_SIGNAL`); os motivos registrados foram do tipo "a data e o valor do pagamento não têm
+  apoio nas fontes". É um problema de qualidade aberto, não de latência; não foi alterado aqui.
+- **O p95 simples ficou em 9,2 s nesta corrida, acima da meta**, contra 7,6 s na véspera com o
+  mesmo código. A mediana subiu de 4,8 s para 5,1 s. A corrida foi feita logo depois de um
+  reinício da máquina virtual do Podman, e "Quais as taxas do Pix?" puxou a cauda (p95 de
+  11,0 s). O resultado do cenário simples fica, portanto, em "passa numa corrida, não passa na
+  outra": a folga de 0,4 s da véspera não era suficiente para afirmar que a meta está atendida.
+- **Uma tentativa anterior no mesmo dia foi descartada**: com a máquina virtual instável, 94 de
+  118 pedidos estouraram o tempo limite e o Postgres reiniciou no meio da corrida. Os arquivos
+  dela não foram guardados.
 
 ## Run de 2026-11-28 (cache de respostas de conhecimento já verificadas)
 
