@@ -9,11 +9,70 @@
     "hidePassword": "hide"
   },
   "nav": {
+    "home": "Home",
     "chat": "Chat",
     "history": "History",
     "queue": "Queue",
     "admin": "Admin",
     "privacy": "Privacy"
+  },
+  "home": {
+    "greeting": "Hello, {{name}}",
+    "subtitle": {
+      "merchant": "Ask about your account and Getnet products, or pick up a conversation.",
+      "operator": "The conversations the assistant handed off are waiting for you in the queue.",
+      "admin": "Follow the queue and manage accounts, links and the audit log."
+    },
+    "shortcuts": "Shortcuts",
+    "tiles": {
+      "chat": {
+        "title": "Chat with the assistant",
+        "body": "Ask about sales, settlements, card machines and products."
+      },
+      "history": {
+        "title": "History",
+        "body": "Reopen earlier conversations and see what was answered."
+      },
+      "privacy": {
+        "title": "Privacy",
+        "body": "Delete your conversations or close your account."
+      },
+      "queue": {
+        "title": "Support queue",
+        "body": "Reply to the conversations the assistant handed off."
+      },
+      "accounts": {
+        "title": "Accounts",
+        "body": "Invite, activate and deactivate operators, admins and merchants."
+      },
+      "merchants": {
+        "title": "Links",
+        "body": "Link merchant accounts to establishments."
+      },
+      "queueOverview": {
+        "title": "Today's queue",
+        "body": "Summary of the support metrics."
+      },
+      "audit": {
+        "title": "Audit",
+        "body": "Security and authorship events."
+      }
+    },
+    "recent": {
+      "title": "Recent conversations",
+      "empty": "You have no conversations yet. Start with your first question.",
+      "all": "See all",
+      "unavailable": "The recent conversations could not be loaded right now."
+    },
+    "queueNow": {
+      "title": "Queue right now",
+      "none": "No conversation is waiting for an agent.",
+      "one": "1 conversation is waiting for an agent.",
+      "many": "{{count}} conversations are waiting for an agent.",
+      "atLeast": "{{count}} or more conversations are waiting for an agent.",
+      "open": "Open the queue",
+      "unavailable": "The queue could not be loaded right now."
+    }
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -271,7 +330,8 @@
   },
   "notFound": {
     "title": "Page not found",
-    "body": "The address you opened does not exist."
+    "body": "The address you opened does not exist.",
+    "home": "Back to the start"
   },
   "loadError": {
     "title": "Could not load",

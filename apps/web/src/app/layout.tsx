@@ -1,25 +1,24 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Avatar, Button, Logo } from "@/design";
 import { api, isApiError } from "@/lib/api";
 import { setLanguage, type Language } from "@/lib/i18n";
 import { useSession, type Role } from "./session";
 
-const linksByRole: Record<
-  Role,
-  Array<{ to: string; key: "chat" | "history" | "queue" | "admin" | "privacy" }>
-> = {
+type NavItem = { to: string; key: "home" | "chat" | "history" | "queue" | "admin" | "privacy" };
+
+// The same menu on every screen: the start page first, then the role's own screens.
+const HOME: NavItem = { to: "/home", key: "home" };
+const linksByRole: Record<Role, NavItem[]> = {
   merchant: [
+    HOME,
     { to: "/chat", key: "chat" },
     { to: "/history", key: "history" },
     { to: "/privacy", key: "privacy" },
   ],
-  operator: [{ to: "/queue", key: "queue" }],
-  admin: [
-    { to: "/queue", key: "queue" },
-    { to: "/admin", key: "admin" },
-  ],
+  operator: [HOME, { to: "/queue", key: "queue" }],
+  admin: [HOME, { to: "/queue", key: "queue" }, { to: "/admin", key: "admin" }],
 };
 
 export function AppLayout() {
@@ -48,7 +47,16 @@ export function AppLayout() {
       <header className="border-b border-line bg-surface-100">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-8">
           <div className="flex items-center gap-6">
-            <Logo />
+            {account !== null ? (
+              <Link
+                to="/home"
+                className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-support"
+              >
+                <Logo />
+              </Link>
+            ) : (
+              <Logo />
+            )}
             <nav aria-label={t("app.nav")} className="hidden gap-4 sm:flex">
               {(account !== null ? linksByRole[account.role] : []).map((link) => (
                 <NavLink

@@ -51,6 +51,13 @@ export const routes: RouteObject[] = [
             errorElement: <RouteError />,
             children: [
               {
+                // The portal's start page: every signed-in role has one.
+                path: "/home",
+                lazy: async () => ({
+                  Component: (await import("@/features/home/HomePage")).HomePage,
+                }),
+              },
+              {
                 element: <RoleGuard allow={["merchant"]} />,
                 children: [
                   {

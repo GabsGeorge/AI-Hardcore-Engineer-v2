@@ -12,7 +12,7 @@ na própria máquina — não há dependência de Python ou `make` no host.**
 > [docs/limitations.md](docs/limitations.md) §6).
 > Testes: **846** no backend (pytest: 430 de unidade, 59 de contrato, 230 de integração, 107 de
 > segurança, 20 de repositório/infra; 843 passam e 3 são pulados),
-> **148** no frontend (Vitest) e **27** E2E (Playwright: 17 contra a stack real e 10 com a api
+> **164** no frontend (Vitest) e **30** E2E (Playwright: 20 contra a stack real e 10 com a api
 > simulada no navegador; mais 6 visuais
 > pulados por padrão). Os 21 cenários do golden set também rodam no CI, com o modelo roteirizado.
 > Golden set com LLM real: rota exata em **100%** nas 3 passagens de 2026-11-28, acima do gate de
@@ -105,8 +105,8 @@ teste consegue chamar a OpenAI ou o site da Getnet por acidente.
 | Integração do grafo | grafo, Postgres e Redis reais, com **LLM fake determinístico** | 230 | `tests/integration/` |
 | Segurança | IDOR, CSRF, RBAC, injeção direta/indireta/identidade, PII em logs e spans, limites | 107 | `tests/security/` |
 | Repositório/infra | Dockerfile, compose, observabilidade, coerência docs ↔ código, sem stubs, nginx | 20 | `tests/*.py` |
-| Frontend | componentes e hooks da SPA (Vitest + Testing Library) | 148 | `apps/web/src/**/*.test.ts(x)` |
-| E2E da UI | navegador contra a stack real (web, api, Postgres, Redis, Mailpit), só com o LLM roteirizado: 17 testes. Outros 10 (`05-chat` e `08-load-errors`) simulam as respostas da api no navegador | 27 | `apps/web/e2e/` |
+| Frontend | componentes e hooks da SPA (Vitest + Testing Library) | 164 | `apps/web/src/**/*.test.ts(x)` |
+| E2E da UI | navegador contra a stack real (web, api, Postgres, Redis, Mailpit), só com o LLM roteirizado: 20 testes. Outros 10 (`05-chat` e `08-load-errors`) simulam as respostas da api no navegador | 30 | `apps/web/e2e/` |
 | Eval com LLM real | golden set de 21 cenários, 3 passagens, rota exata | manual | [docs/reports/eval.md](docs/reports/eval.md) |
 
 **Por que fakes** ([ADR 0006](docs/adr/0006-llm-fake-em-ci.md)): o modelo real não é
@@ -477,6 +477,10 @@ Telas entregues:
 
 - **Cadastro, login e saída**: `/register` → link de verificação no Mailpit → `/login` → `/chat`;
   "Sair" revoga a sessão.
+- **Início**: `/home`, para os três perfis: saudação, um painel do momento (as 3 conversas mais
+  recentes do lojista; quantas conversas aguardam atendente, para operador e admin) e um atalho
+  por tela que o perfil pode abrir. É o primeiro item do menu e o destino do logotipo; o login
+  continua levando cada perfil à sua tela de trabalho (`/chat`, `/queue`, `/admin`).
 - **Chat**: `/chat` consome `POST /v1/chat/stream` (`agent_step`, `handoff`, `done`), mostra as
   fontes clicáveis (só `http`/`https`) e, durante um atendimento humano, recebe a resposta do
   operador em tempo real pelo canal de eventos.

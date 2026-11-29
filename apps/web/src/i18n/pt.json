@@ -9,11 +9,70 @@
     "hidePassword": "ocultar"
   },
   "nav": {
+    "home": "Início",
     "chat": "Conversar",
     "history": "Histórico",
     "queue": "Fila",
     "admin": "Administração",
     "privacy": "Privacidade"
+  },
+  "home": {
+    "greeting": "Olá, {{name}}",
+    "subtitle": {
+      "merchant": "Tire dúvidas sobre a sua conta e os produtos Getnet, ou retome uma conversa.",
+      "operator": "As conversas que o assistente encaminhou esperam por você na fila.",
+      "admin": "Acompanhe a fila e administre contas, vínculos e auditoria."
+    },
+    "shortcuts": "Atalhos",
+    "tiles": {
+      "chat": {
+        "title": "Conversar com o assistente",
+        "body": "Pergunte sobre vendas, recebimentos, maquininhas e produtos."
+      },
+      "history": {
+        "title": "Histórico",
+        "body": "Reabra conversas anteriores e veja o que foi respondido."
+      },
+      "privacy": {
+        "title": "Privacidade",
+        "body": "Apague suas conversas ou encerre a sua conta."
+      },
+      "queue": {
+        "title": "Fila de atendimento",
+        "body": "Responda as conversas encaminhadas pelo assistente."
+      },
+      "accounts": {
+        "title": "Contas",
+        "body": "Convide, ative e desative operadores, admins e lojistas."
+      },
+      "merchants": {
+        "title": "Vínculos",
+        "body": "Associe contas de lojista a estabelecimentos."
+      },
+      "queueOverview": {
+        "title": "Fila do dia",
+        "body": "Resumo das métricas de atendimento."
+      },
+      "audit": {
+        "title": "Auditoria",
+        "body": "Eventos de segurança e de autoria."
+      }
+    },
+    "recent": {
+      "title": "Conversas recentes",
+      "empty": "Você ainda não tem conversas. Comece pela primeira pergunta.",
+      "all": "Ver todas",
+      "unavailable": "Não foi possível carregar as conversas recentes agora."
+    },
+    "queueNow": {
+      "title": "Fila agora",
+      "none": "Nenhuma conversa aguardando atendente.",
+      "one": "1 conversa aguardando atendente.",
+      "many": "{{count}} conversas aguardando atendente.",
+      "atLeast": "{{count}} ou mais conversas aguardando atendente.",
+      "open": "Abrir a fila",
+      "unavailable": "Não foi possível carregar a fila agora."
+    }
   },
   "auth": {
     "signInTitle": "Entrar",
@@ -271,7 +330,8 @@
   },
   "notFound": {
     "title": "Página não encontrada",
-    "body": "O endereço que você abriu não existe."
+    "body": "O endereço que você abriu não existe.",
+    "home": "Voltar ao início"
   },
   "loadError": {
     "title": "Não foi possível carregar",
