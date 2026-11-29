@@ -18,6 +18,7 @@ from langchain_core.runnables import RunnableConfig
 from langchain_core.runnables.config import ensure_config, merge_configs
 from pydantic import BaseModel, Field
 
+from app.agents import answer_cache
 from app.agents.common import call_tool, make_result
 from app.core.config import get_settings
 from app.core.llm import get_model
@@ -260,11 +261,41 @@ def evidence_by_source(
     return ["\n\n".join(passages) for passages in ordered]
 
 
+def _refetched(sources: list[Source], hits: list[KbHit]) -> bool:
+    """True when a page a cached answer cites was fetched again after the answer was verified
+    (the search returns it with another fetch time): the answer may no longer match the page."""
+    fetched = {s["url"]: s.get("retrieved_at") for s in sources}
+    return any(h.url in fetched and fetched[h.url] != h.fetched_at.isoformat() for h in hits)
+
+
 async def knowledge_node(state: SpecialistInput, config: RunnableConfig) -> dict[str, Any]:
     subtask = state["subtask"]
     question = subtask["query"]
     language = state["language"]
     fixed = language if language in NOT_FOUND else "en"
+    # A verified answer to this same question (answer_cache): the knowledge base is still
+    # searched, and the two model calls (query rewrite, answer) are skipped. The search says the
+    # base is reachable and whether a cited page was fetched again since the answer was verified;
+    # then the answer is written anew. The turn's guardrails still run on a reused answer, with
+    # the cached passages as evidence.
+    cache_key = answer_cache.key_for(question, language)
+    entry = await answer_cache.lookup(cache_key) if cache_key else None
+    if entry is not None and cache_key is not None:
+        [(found, record)] = await _search_each([(question[:500], None)], config)
+        if record["status"] == "ok" and not _refetched(entry["sources"], found or []):
+            hit = make_result(
+                subtask,
+                "knowledge",
+                answer=entry["answer"],
+                confidence=entry["confidence"],
+                sources=entry["sources"],
+                tools_used=[record],
+                evidence=entry.get("evidence") or [],
+            )
+            hit["cache_key"], hit["cached"] = cache_key, True
+            return {"results": [hit], "route_trace": ["knowledge"], "tokens_used": 0}
+        if record["status"] == "ok":
+            await answer_cache.forget(cache_key)
     answer_prompt, rewrite_prompt = _prompts()
     answer_system = answer_prompt.replace("{language}", language)
 
@@ -345,6 +376,9 @@ async def knowledge_node(state: SpecialistInput, config: RunnableConfig) -> dict
             error=error,
             evidence=evidence or [],
         )
+        if cache_key:
+            # Stored only after the output guardrail verifies the reply (answer_cache.settle).
+            result["cache_key"] = cache_key
         return {"results": [result], "route_trace": ["knowledge"], "tokens_used": tokens}
 
     # Perguntas publicas (clima, cambio) sempre via web_search: a KB tem so conteudo Getnet,

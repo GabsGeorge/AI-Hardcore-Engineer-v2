@@ -1,0 +1,375 @@
+{
+ "message": "Minha máquina não conecta e como funciona a antecipação?",
+ "summary": {
+  "fresh": {
+   "blocked": 16,
+   "answered": 14
+  },
+  "cached": {
+   "blocked": 2,
+   "answered": 8
+  }
+ },
+ "turns": [
+  {
+   "turn": 1,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 13.18,
+   "trace_id": "a0710dcec66d733d6df4670cb51efbb4"
+  },
+  {
+   "turn": 2,
+   "flushed_before": false,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 12.28,
+   "trace_id": "5ea7c916bc5ee795ec59fbf91dd0d57a"
+  },
+  {
+   "turn": 3,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 12.27,
+   "trace_id": "43871009b0925a11450ae4843cf3ef98"
+  },
+  {
+   "turn": 4,
+   "flushed_before": false,
+   "knowledge": "cached",
+   "searches": 1,
+   "outcome": "blocked",
+   "seconds": 11.74,
+   "trace_id": "65f88d96481508bca83d0f4496973c81"
+  },
+  {
+   "turn": 5,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 13.36,
+   "trace_id": "3c63bbadb716734395d560fd705f5288"
+  },
+  {
+   "turn": 6,
+   "flushed_before": false,
+   "knowledge": "cached",
+   "searches": 1,
+   "outcome": "answered",
+   "seconds": 12.17,
+   "trace_id": "4497f8d5b96a349a922299d70b672515"
+  },
+  {
+   "turn": 7,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 12.31,
+   "trace_id": "95eaaf15060e086209340fea13f376b0"
+  },
+  {
+   "turn": 8,
+   "flushed_before": false,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 12.2,
+   "trace_id": "596279637c206121d04d3c375b36a28a"
+  },
+  {
+   "turn": 9,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 12.27,
+   "trace_id": "2e48735f47724ad582b7992b5294be91"
+  },
+  {
+   "turn": 10,
+   "flushed_before": false,
+   "knowledge": "cached",
+   "searches": 1,
+   "outcome": "answered",
+   "seconds": 13.51,
+   "trace_id": "d74e0a61fd307d1105c83fe5607de113"
+  },
+  {
+   "turn": 11,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 12.71,
+   "trace_id": "de310e38f18e68bb09ccbe03d99dee19"
+  },
+  {
+   "turn": 12,
+   "flushed_before": false,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 12.87,
+   "trace_id": "c1097a4193919e5292ff88c90625e424"
+  },
+  {
+   "turn": 13,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 12.12,
+   "trace_id": "22476cf3fbe41e58979c60e0d78bdeed"
+  },
+  {
+   "turn": 14,
+   "flushed_before": false,
+   "knowledge": "cached",
+   "searches": 1,
+   "outcome": "answered",
+   "seconds": 12.74,
+   "trace_id": "251bbd005c274c85e6815ebfb54e757f"
+  },
+  {
+   "turn": 15,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 12.09,
+   "trace_id": "b98a826ae53b3ce83120b88949542ba3"
+  },
+  {
+   "turn": 16,
+   "flushed_before": false,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 12.83,
+   "trace_id": "cd52143d1e4bf092982b6d7f1b62e545"
+  },
+  {
+   "turn": 17,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 14.35,
+   "trace_id": "9973430e63aabc2a73283a4b49e02ca9"
+  },
+  {
+   "turn": 18,
+   "flushed_before": false,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 14.1,
+   "trace_id": "93689f69fbe679a89b601d44c1e13b31"
+  },
+  {
+   "turn": 19,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 12.57,
+   "trace_id": "987a59b217e36f73728363bc3b993c69"
+  },
+  {
+   "turn": 20,
+   "flushed_before": false,
+   "knowledge": "cached",
+   "searches": 1,
+   "outcome": "answered",
+   "seconds": 12.28,
+   "trace_id": "14a5541633e48fd17110d2945002b1c8"
+  },
+  {
+   "turn": 21,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 11.04,
+   "trace_id": "6a5b9d5aa548f69c89191373cb554d3c"
+  },
+  {
+   "turn": 22,
+   "flushed_before": false,
+   "knowledge": "cached",
+   "searches": 1,
+   "outcome": "answered",
+   "seconds": 11.73,
+   "trace_id": "bf56c4102ae8178616c67b226c98ea5a"
+  },
+  {
+   "turn": 23,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 16.9,
+   "trace_id": "a699b3bcf20e30cbdd8b894ed3bbbdfa"
+  },
+  {
+   "turn": 24,
+   "flushed_before": false,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 12.62,
+   "trace_id": "fff5122d42ac613a2be3534cca9ba8c3"
+  },
+  {
+   "turn": 25,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 12.84,
+   "trace_id": "5323d518fdda3967c17115e184494b07"
+  },
+  {
+   "turn": 26,
+   "flushed_before": false,
+   "knowledge": "cached",
+   "searches": 1,
+   "outcome": "blocked",
+   "seconds": 14.7,
+   "trace_id": "f59762ed0e0064278de7b35254920839"
+  },
+  {
+   "turn": 27,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 11.94,
+   "trace_id": "d43b7e99939a1f59336c96cad3f7d68c"
+  },
+  {
+   "turn": 28,
+   "flushed_before": false,
+   "knowledge": "cached",
+   "searches": 1,
+   "outcome": "answered",
+   "seconds": 11.7,
+   "trace_id": "177e4ad5467d57ba67547e46d78f5bb1"
+  },
+  {
+   "turn": 29,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 11.12,
+   "trace_id": "ae808d7d61a5dfbc895b21557233492b"
+  },
+  {
+   "turn": 30,
+   "flushed_before": false,
+   "knowledge": "cached",
+   "searches": 1,
+   "outcome": "answered",
+   "seconds": 12.24,
+   "trace_id": "520a35b4dab40be0f8f082b8401d5182"
+  },
+  {
+   "turn": 31,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 13.29,
+   "trace_id": "4caf5155d976eb7ccc0c1fe99b47f190"
+  },
+  {
+   "turn": 32,
+   "flushed_before": false,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 12.07,
+   "trace_id": "2330ce7ad292b42658ddfe5ad87cec47"
+  },
+  {
+   "turn": 33,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 11.45,
+   "trace_id": "4eaf4127e322bf27213fdbeb15eff5a0"
+  },
+  {
+   "turn": 34,
+   "flushed_before": false,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 12.26,
+   "trace_id": "1a37cc8ca72c30fb34c752f1306c9667"
+  },
+  {
+   "turn": 35,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 12.74,
+   "trace_id": "2bc26f179f586a01b8c420e9f7644ea9"
+  },
+  {
+   "turn": 36,
+   "flushed_before": false,
+   "knowledge": "cached",
+   "searches": 1,
+   "outcome": "answered",
+   "seconds": 11.61,
+   "trace_id": "5fc157f7aa174737aaf7e8a721e997ed"
+  },
+  {
+   "turn": 37,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 13.74,
+   "trace_id": "91dacb6a69b7f92c2a4b2c1e630d3033"
+  },
+  {
+   "turn": 38,
+   "flushed_before": false,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "answered",
+   "seconds": 12.86,
+   "trace_id": "f801c842dbdc86b0a928d201bbc8c388"
+  },
+  {
+   "turn": 39,
+   "flushed_before": true,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 12.21,
+   "trace_id": "18bcfa4c91f4d020c6f55ed5cee1bd60"
+  },
+  {
+   "turn": 40,
+   "flushed_before": false,
+   "knowledge": "fresh",
+   "searches": 4,
+   "outcome": "blocked",
+   "seconds": 12.79,
+   "trace_id": "974cc3bfe9745f27d69e666aaba50a67"
+  }
+ ]
+}

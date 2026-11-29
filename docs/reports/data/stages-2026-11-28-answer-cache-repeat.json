@@ -1,0 +1,6 @@
+
+
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"node":"input_guardrail"},"value":[1795910516.352,"682.4328045425956"]},{"metric":{"node":"summarize"},"value":[1795910516.352,"684.5197550152029"]},{"metric":{"node":"supervisor"},"value":[1795910516.352,"1500.5173898046673"]},{"metric":{"node":"knowledge"},"value":[1795910516.352,"812.8672090805535"]},{"metric":{"node":"synthesize"},"value":[1795910516.352,"575.998330439622"]},{"metric":{"node":"output_guardrail"},"value":[1795910516.352,"577.0418056759256"]},{"metric":{"node":"support"},"value":[1795910516.352,"318.2599470726172"]},{"metric":{"node":"degraded_response"},"value":[1795910516.352,"0"]}]}}
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"outcome":"miss"},"value":[1795910516.467,"231.6515024594132"]},{"metric":{"outcome":"store"},"value":[1795910516.467,"2.086950472607326"]},{"metric":{"outcome":"hit"},"value":[1795910516.467,"572.867904730711"]}]}}
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"kind":"grounding"},"value":[1795910516.534,"85.56496937690035"]}]}}
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"reason":"low_confidence"},"value":[1795910516.602,"122.08660264752858"]},{"metric":{"reason":"repeated_failures"},"value":[1795910516.602,"0"]}]}}

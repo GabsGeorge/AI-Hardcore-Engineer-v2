@@ -31,6 +31,9 @@ descartado. Regras do servidor (`src/app/api/token_stream.py`):
   mesma função usada na resposta final, antes de enviar;
 - o fim do texto não é enviado em `token` (fica retido): o `done` sempre traz a resposta inteira;
 - `CHAT_STREAM_TOKENS=false` desliga os `token` e mantém o resto do fluxo.
+- Um turno de um especialista só, respondido com uma resposta de conhecimento já verificada
+  (cache, `ANSWER_CACHE_TTL_SECONDS`), não tem `token`: nenhum modelo escreve a resposta, e
+  ela chega no `done`. `tools_used` traz a busca na base, que roda também nesse turno.
 
 **Reconexão sem duplicar (`Idempotency-Key`).** O cabeçalho é opcional e tem as mesmas regras do
 `/v1/chat` (8 a 128 caracteres, por usuário, 24 h). Com ele, o cliente pode reenviar o mesmo
