@@ -59,7 +59,8 @@ CHAT_FIRST_TOKEN = Histogram(
     buckets=(0.5, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30),
 )
 # hit / miss: a knowledge subtask found (or not) a verified answer; store: an answer verified in
-# this turn was kept; drop: the grounding check refused a reply built on a cached answer.
+# this turn was kept; drop: the grounding check refused a reply that was a cached answer;
+# stale: a page the cached answer cites was fetched again.
 ANSWER_CACHE = Counter(
     "getnet_answer_cache_total", "Verified knowledge answer cache.", labelnames=("outcome",)
 )

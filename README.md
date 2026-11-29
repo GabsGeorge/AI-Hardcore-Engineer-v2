@@ -10,8 +10,8 @@ na própria máquina — não há dependência de Python ou `make` no host.**
 > **Status**: spec **001** (multi-agent) com as 180 tasks fechadas e spec **002-web-ui** com
 > as 105 fechadas (a última, T056, reenvio do fluxo sem duplicar, em 2026-11-28:
 > [docs/limitations.md](docs/limitations.md) §6).
-> Testes: **845** no backend (pytest: 430 de unidade, 59 de contrato, 229 de integração, 107 de
-> segurança, 20 de repositório/infra; 842 passam e 3 são pulados),
+> Testes: **846** no backend (pytest: 430 de unidade, 59 de contrato, 230 de integração, 107 de
+> segurança, 20 de repositório/infra; 843 passam e 3 são pulados),
 > **148** no frontend (Vitest) e **27** E2E (Playwright: 17 contra a stack real e 10 com a api
 > simulada no navegador; mais 6 visuais
 > pulados por padrão). Os 21 cenários do golden set também rodam no CI, com o modelo roteirizado.
@@ -102,7 +102,7 @@ teste consegue chamar a OpenAI ou o site da Getnet por acidente.
 |---|---|---|---|
 | Unidade | regras puras: `decide` do supervisor, máscara de PII, heurísticas do guardrail, chunking, RRF, checagem do eval, canal de eventos | 430 | `tests/unit/` |
 | Contrato | formato de `/v1/chat` e `/v1/chat/stream`, idempotência, validação, fuzz de payload | 59 | `tests/contract/` |
-| Integração do grafo | grafo, Postgres e Redis reais, com **LLM fake determinístico** | 229 | `tests/integration/` |
+| Integração do grafo | grafo, Postgres e Redis reais, com **LLM fake determinístico** | 230 | `tests/integration/` |
 | Segurança | IDOR, CSRF, RBAC, injeção direta/indireta/identidade, PII em logs e spans, limites | 107 | `tests/security/` |
 | Repositório/infra | Dockerfile, compose, observabilidade, coerência docs ↔ código, sem stubs, nginx | 20 | `tests/*.py` |
 | Frontend | componentes e hooks da SPA (Vitest + Testing Library) | 148 | `apps/web/src/**/*.test.ts(x)` |
@@ -459,9 +459,9 @@ pedidos (25,4 s e 30,6 s só com o plano em paralelo). Em **2026-11-27**, com a 
 com a reescrita e as consultas do plano no lugar da reescrita, **16,5 s e 21,7 s**, 0 erros em 503
 pedidos ([load-2026-11-27.txt](docs/reports/data/load-2026-11-27.txt)). Em **2026-11-28**, a
 `main` sem cache deu 19,8 s e 21,8 s (482 pedidos), e com o cache de respostas de conhecimento
-já verificadas, começando vazio, **6,0 s (dentro da meta) e 23,0 s (acima)**, 0 erros em 721
-pedidos. É uma corrida só, num cenário de 6 perguntas fixas em que 85% dos turnos usaram o
-cache; o composto segue acima da meta: ver [docs/reports/load-test.md](docs/reports/load-test.md)
+já verificadas, começando vazio, **7,6 s (dentro da meta, com pouca folga) e 22,3 s (acima)**,
+0 erros em 649 pedidos. O cenário tem 6 perguntas fixas, e 82% dos turnos usaram o cache; o
+composto segue acima da meta: ver [docs/reports/load-test.md](docs/reports/load-test.md)
 e [docs/limitations.md](docs/limitations.md) §11.
 
 ---
@@ -503,8 +503,8 @@ jornada por perfil em [apps/web/PRODUCT.md](apps/web/PRODUCT.md).
   idempotência, fallback de modelo, expurgo/LGPD, streaming SSE, UI web (lojista, operador, admin),
   tracing com Tempo, métricas e dashboards no Grafana, avaliação online, k6, CI com gates
   (lint, tipos, testes, E2E, gitleaks, Trivy).
-- **O que não está entregue ou não atinge a meta**: p95 composto sob carga acima do SLO (23,0 s
-  contra 15 s; o simples ficou em 6,0 s numa corrida, com o cache de respostas verificadas),
+- **O que não está entregue ou não atinge a meta**: p95 composto sob carga acima do SLO (22,3 s
+  contra 15 s; o simples ficou em 7,6 s, com o cache de respostas verificadas),
   e recall@5 de 0,702 no conjunto de calibração (holdout: 0,967) — lista completa em
   [docs/limitations.md](docs/limitations.md).
 
@@ -692,10 +692,10 @@ docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm tests
   (fail-open, compensado pela identidade só no token e pelo guardrail de saída).
 - Circuit breaker por processo. A reconexão do fluxo do chat entrega só a resposta final, sem
   retomar o rascunho ([docs/limitations.md](docs/limitations.md) §6).
-- Latência com o modelo real: com 20 usuários, em 2026-11-28, p95 de 6,0 s (simples, dentro da
-  meta de 8 s) e 23,0 s (composto, acima da meta de 15 s) com o cache de respostas de
+- Latência com o modelo real: com 20 usuários, em 2026-11-28, p95 de 7,6 s (simples, dentro da
+  meta de 8 s) e 22,3 s (composto, acima da meta de 15 s) com o cache de respostas de
   conhecimento já verificadas; sem ele, 19,8 s e 21,8 s. O ganho vale para perguntas que se
-  repetem (85% dos turnos do cenário) e foi medido numa corrida só.
+  repetem (82% dos turnos do cenário).
 - Respostas do QA independente (2026-11-26), achado por achado:
   [docs/reports/qa-e2e-resposta.md](docs/reports/qa-e2e-resposta.md).
 

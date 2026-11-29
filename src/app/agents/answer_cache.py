@@ -4,12 +4,14 @@ The knowledge specialist is the longest step of a turn (query rewrite, search, a
 calls), and its result depends only on the question and on the knowledge base, never on the
 merchant. A result is kept here once the output guardrail has verified the reply built on it, and
 the next turn that plans the same knowledge question in the same language reuses it instead of
-searching and writing again.
+rewriting the query and writing the answer again (two model calls).
 
-What a hit does NOT skip: the input guardrail, the planner, the support specialist, the synthesis
-and the output guardrail (PII, financial promise and the grounding check) run on every turn, with
-the cached passages as evidence. If the grounding check refuses a reply built on a cached result,
-the entry is dropped.
+What a hit does NOT skip: the knowledge base is still searched with the question (the tool call
+is recorded and audited as usual), and an entry whose cited page was fetched again since it was
+verified is dropped. The input guardrail, the planner, the support specialist, the synthesis and
+the output guardrail (PII, financial promise and the grounding check) run on every turn, with the
+cached passages as evidence. If the grounding check refuses a reply that is a cached answer, the
+entry is dropped.
 
 Never cached: web answers (weather, exchange rates), "not found", results with an error, results
 below CONFIDENCE_REPLAN, and questions in which the PII mask finds anything. Entries expire after
@@ -154,6 +156,15 @@ async def settle(
         if len(stored) == 1 and len(earlier) == 1 and earlier != {stored[0][0]}:
             await _client().set(earlier.pop(), stored[0][1], ex=ttl)
             ANSWER_CACHE.labels("store").inc()
+    except Exception as exc:  # the cache must never break a turn
+        get_logger().warning("answer_cache_unavailable", error=type(exc).__name__)
+
+
+async def forget(key: str) -> None:
+    """Drops one entry whose page was fetched again since it was verified."""
+    try:
+        await _client().delete(key)
+        ANSWER_CACHE.labels("stale").inc()
     except Exception as exc:  # the cache must never break a turn
         get_logger().warning("answer_cache_unavailable", error=type(exc).__name__)
 

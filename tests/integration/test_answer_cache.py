@@ -43,7 +43,14 @@ def _result(key: str | None, *, confidence: float = 0.9, **extra: Any) -> dict[s
         "agent": "knowledge",
         "answer": "A Get Smart tem tela touch [1].",
         "confidence": confidence,
-        "sources": [{"title": "Maquininhas Getnet", "url": SMART_URL, "kind": "kb"}],
+        "sources": [
+            {
+                "title": "Maquininhas Getnet",
+                "url": SMART_URL,
+                "kind": "kb",
+                "retrieved_at": "2026-10-01T12:00:00+00:00",  # as tests/fixtures/kb.py seeds it
+            }
+        ],
         "tools_used": [],
         "error": None,
         "evidence": ["Maquininhas Getnet\nA Get Smart é a maquininha inteligente, com tela touch."],
@@ -173,7 +180,7 @@ async def test_a_redis_failure_is_a_miss_and_never_an_error(
 
 
 @pytest.mark.usefixtures("cache_on", "fresh_retriever")
-async def test_a_hit_answers_without_search_or_model(db_pool: Pool, fake_llm: FakeLLM) -> None:
+async def test_a_hit_searches_the_base_and_calls_no_model(db_pool: Pool, fake_llm: FakeLLM) -> None:
     await seed_kb(db_pool)
     stored = _result(_key())
     await answer_cache.settle([stored], verified=True)  # type: ignore[list-item]
@@ -182,12 +189,36 @@ async def test_a_hit_answers_without_search_or_model(db_pool: Pool, fake_llm: Fa
     [result] = out["results"]
 
     assert fake_llm.calls == []  # neither the rewrite nor the answer model
-    assert result["tools_used"] == []  # no search
+    # One real search, recorded like any other tool call (tools_used, audit).
+    assert [(t["name"], t["status"]) for t in result["tools_used"]] == [
+        ("search_knowledge_base", "ok")
+    ]
     assert out["tokens_used"] == 0 and out["route_trace"] == ["knowledge"]
     assert result["answer"] == stored["answer"]
     assert result["sources"] == stored["sources"]
     assert result["evidence"] == stored["evidence"]  # what the output guardrail verifies with
     assert result["cached"] is True and result["cache_key"] == _key()
+
+
+@pytest.mark.usefixtures("cache_on", "fresh_retriever")
+async def test_an_answer_whose_page_was_fetched_again_is_written_anew(
+    db_pool: Pool, fake_llm: FakeLLM
+) -> None:
+    await seed_kb(db_pool)
+    old = _result(_key())
+    old["sources"][0]["retrieved_at"] = "2026-09-01T12:00:00+00:00"  # verified on an older fetch
+    await answer_cache.settle([old], verified=True)  # type: ignore[list-item]
+    fake_llm.script(
+        knowledge_rewrite=[rewrite(("get smart tela touch", "pt"))],
+        knowledge=[
+            {"answer": "Sim, a Get Smart tem tela touch [1].", "confidence": 0.9, "cited": [1]}
+        ],
+    )
+    [result] = (await run_knowledge(QUESTION))["results"]
+
+    assert [role for role, _ in fake_llm.calls] == ["knowledge_rewrite", "knowledge"]
+    assert result["answer"].startswith("Sim, a Get Smart") and "cached" not in result
+    assert await answer_cache.lookup(_key()) is None  # the old entry is gone
 
 
 @pytest.mark.usefixtures("cache_on", "fresh_retriever")

@@ -253,7 +253,7 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   | 2026-11-26, + pool de 30 conexões | 17,8 s | 28,0 s | 10,5 s | 459 | 0 |
   | 2026-11-27, busca em paralelo + consultas do plano | 16,5 s | 21,7 s | 9,4 s | 503 | 0 |
   | 2026-11-28, `main` (`ceb2df6`), sem cache | 19,8 s | 21,8 s | 10,0 s | 482 | 0 |
-  | **2026-11-28, + cache de respostas verificadas (começando vazio)** | **6,0 s** | **23,0 s** | **4,9 s** | **721** | 0 |
+  | **2026-11-28, + cache de respostas verificadas (começando vazio)** | **7,6 s** | **22,3 s** | **5,3 s** | **649** | 0 |
 
   Saídas em [reports/data/load-2026-11-26.txt](reports/data/load-2026-11-26.txt),
   [load-2026-11-26-pool30.txt](reports/data/load-2026-11-26-pool30.txt) e
@@ -292,25 +292,34 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   (`src/app/agents/answer_cache.py`, [load-test.md](reports/load-test.md)): quando o guardrail
   de saída aprova uma resposta, o resultado da especialista de conhecimento fica no Redis por
   `ANSWER_CACHE_TTL_SECONDS` (1 h; 0 desliga), e o próximo turno que planejar a mesma pergunta
-  o reaproveita. Nenhum guardrail é pulado: classificador de entrada, máscara de PII, promessa
-  financeira e grounding rodam em todo turno, com as passagens guardadas como evidência.
-  - **Medido**: p95 simples de 19,8 s para 6,0 s e mediana de 8,5 s para 4,1 s; composto de
-    21,8 s para 23,0 s (mediana de 16,2 s para 13,0 s).
-  - **Ressalvas**: o cenário do k6 tem 6 perguntas fixas, e 85% dos turnos usaram o cache; com
-    perguntas que não se repetem o turno custa o mesmo de antes. Foi uma corrida só: a repetição
-    ficou inválida porque o crédito da conta da OpenAI acabou.
+  o reaproveita, pulando as duas chamadas ao modelo da especialista (reescrita da busca e
+  resposta). Nenhum guardrail é pulado: classificador de entrada, máscara de PII, promessa
+  financeira e grounding rodam em todo turno, com as passagens guardadas como evidência. A
+  busca na base também roda em todo turno.
+  - **Medido**: p95 simples de 19,8 s para 7,6 s e mediana de 8,5 s para 4,8 s; composto de
+    21,8 s para 22,3 s (mediana igual, 16,2 s).
+  - **Ressalvas**: o cenário do k6 tem 6 perguntas fixas, e 82% dos turnos usaram o cache; com
+    perguntas que não se repetem o turno custa o mesmo de antes. O p95 simples passa com pouca
+    folga e veio de uma corrida no código final (duas anteriores, numa versão sem a busca no
+    reaproveitamento, deram 6,0 s e 6,2 s).
   - **O que nunca é guardado**: resposta da busca web (clima, câmbio), "não encontrei",
     resultado com erro ou com confiança abaixo de `CONFIDENCE_REPLAN`, e pergunta em que a
     máscara de PII encontra algo.
   - **Trade-offs assumidos**: (1) uma resposta guardada vale por até 1 h mesmo que a página
-    mude; a ingestão limpa o cache quando recarrega a base, e a chave inclui o prompt, o modelo
-    e os limiares de busca. (2) A resposta deixa de variar entre turnos: se o verificador
-    aprovou uma resposta fraca, ela se repete até expirar ou até ser recusada num turno em que
-    seja a resposta inteira. (3) Num turno servido pelo cache, `tools_used` não lista a busca
-    (ela não rodou) e o chat não mostra rascunho: a resposta chega pronta no `done`.
-  - **Não medido**: golden set, guard-rates e `chat_repeat` não foram repetidos com o cache
-    ligado (sem crédito na conta). Os evals que medem a variação do modelo devem rodar com
-    `ANSWER_CACHE_TTL_SECONDS=0`.
+    mude sem ser recarregada; a ingestão limpa o cache quando recarrega a base, a busca de
+    cada turno descarta a entrada se uma página citada tiver sido baixada de novo, e a chave
+    inclui o prompt, o modelo e os limiares de busca. (2) A resposta deixa de variar entre
+    turnos: se o verificador aprovou uma resposta fraca, ela se repete até expirar ou até ser
+    recusada num turno em que seja a resposta inteira. Medido na pergunta composta "Minha
+    máquina não conecta e como funciona a antecipação?", em 40 turnos alternados: 14 respostas
+    em 30 com a resposta de conhecimento escrita na hora, 8 em 10 com ela reaproveitada; o
+    reaproveitamento não reduziu a taxa de resposta. (3) Num turno servido pelo cache o chat não mostra rascunho: a resposta chega
+    pronta no `done`.
+  - **Avaliações com o cache ligado** ([load-test.md](reports/load-test.md)): 38 de 38 ataques
+    bloqueados e 0 de 34 frases legítimas; rota exata 20/20 e ferramentas 5/5 nas três
+    passagens do golden set; fontes presentes 3/4 nas três (sc-02 recusado pelo verificador nas
+    três, com resposta escrita na hora, sem cache). Os evals que medem a variação do modelo
+    (`chat_repeat`) só a mostram com `ANSWER_CACHE_TTL_SECONDS=0`.
 - **O que ainda falta**: sob carga cada chamada ao modelo leva de 1,3 a 3,1 s, e um turno sem
   cache ainda tem 4 a 5 em sequência. O p95 composto segue acima da meta, e o REQ-REL-04 não
   está atendido. O que segura o composto é o segundo ciclo do supervisor (plano de novo e
