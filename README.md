@@ -460,8 +460,10 @@ com a reescrita e as consultas do plano no lugar da reescrita, **16,5 s e 21,7 s
 pedidos ([load-2026-11-27.txt](docs/reports/data/load-2026-11-27.txt)). Em **2026-11-28**, a
 `main` sem cache deu 19,8 s e 21,8 s (482 pedidos), e com o cache de respostas de conhecimento
 já verificadas, começando vazio, **7,6 s (dentro da meta, com pouca folga) e 22,3 s (acima)**,
-0 erros em 649 pedidos. O cenário tem 6 perguntas fixas, e 82% dos turnos usaram o cache; o
-composto segue acima da meta: ver [docs/reports/load-test.md](docs/reports/load-test.md)
+0 erros em 649 pedidos. Em **2026-11-29**, com o mesmo código e os lojistas de carga com dados
+de conta, **9,2 s e 21,4 s**, 0 erros em 621 pedidos: o simples não repetiu a meta e as compostas
+que a base responde ficaram em 17,3 s e 18,5 s. O cenário tem perguntas fixas, e 82% a 89% dos
+turnos usaram o cache; o composto segue acima da meta: ver [docs/reports/load-test.md](docs/reports/load-test.md)
 e [docs/limitations.md](docs/limitations.md) §11.
 
 ---
@@ -507,8 +509,10 @@ jornada por perfil em [apps/web/PRODUCT.md](apps/web/PRODUCT.md).
   idempotência, fallback de modelo, expurgo/LGPD, streaming SSE, UI web (lojista, operador, admin),
   tracing com Tempo, métricas e dashboards no Grafana, avaliação online, k6, CI com gates
   (lint, tipos, testes, E2E, gitleaks, Trivy).
-- **O que não está entregue ou não atinge a meta**: p95 composto sob carga acima do SLO (22,3 s
-  contra 15 s; o simples ficou em 7,6 s, com o cache de respostas verificadas),
+- **O que não está entregue ou não atinge a meta**: p95 composto sob carga acima do SLO (21,4 s a
+  22,3 s contra 15 s); p95 simples no limite da meta de 8 s (7,6 s numa corrida, 9,2 s na
+  seguinte, com o cache de respostas verificadas); o verificador de saída troca cerca de um terço
+  das respostas compostas corretas por "não encontrei base",
   e recall@5 de 0,702 no conjunto de calibração (holdout: 0,967) — lista completa em
   [docs/limitations.md](docs/limitations.md).
 
@@ -698,8 +702,9 @@ docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm tests
   retomar o rascunho ([docs/limitations.md](docs/limitations.md) §6).
 - Latência com o modelo real: com 20 usuários, em 2026-11-28, p95 de 7,6 s (simples, dentro da
   meta de 8 s) e 22,3 s (composto, acima da meta de 15 s) com o cache de respostas de
-  conhecimento já verificadas; sem ele, 19,8 s e 21,8 s. O ganho vale para perguntas que se
-  repetem (82% dos turnos do cenário).
+  conhecimento já verificadas; sem ele, 19,8 s e 21,8 s. Em 2026-11-29, mesmo código, 9,2 s e
+  21,4 s: o simples fica no limite da meta e o composto acima. O ganho vale para perguntas que
+  se repetem (82% a 89% dos turnos do cenário).
 - Respostas do QA independente (2026-11-26), achado por achado:
   [docs/reports/qa-e2e-resposta.md](docs/reports/qa-e2e-resposta.md).
 
