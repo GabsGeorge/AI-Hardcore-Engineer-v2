@@ -79,9 +79,7 @@ test("atendente vê no Início a fila e nenhum atalho do lojista", async ({ brow
   await expect(page).toHaveURL(/\/queue$/);
 });
 
-test("sem sessão, /home leva ao login e volta para o Início depois de entrar", async ({
-  page,
-}) => {
+test("sem sessão, /home leva ao login e volta para o Início depois de entrar", async ({ page }) => {
   await page.goto("/home");
   await page.waitForURL(/\/login\?next=%2Fhome/);
   await page.getByLabel(/^e-mail/i).fill(MERCHANT);
