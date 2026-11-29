@@ -5,6 +5,14 @@
 //   - p(95) na pergunta composta < 15000 ms
 //   - erros HTTP < 1%
 //
+// Os usuários de carga precisam ter dados de conta (maquininhas, vendas, recebíveis):
+//   docker compose exec -T api python - < evals/load_seed.py
+// Sem isso toda pergunta de conta volta "sem registros" e o cenário composto não mede nenhum
+// turno que termina em resposta (docs/reports/load-test.md, run de 2026-11-29).
+//
+// Além dos dois thresholds por cenário, o resumo traz a duração por pergunta (tag `q`), para
+// separar as compostas que a base responde da que termina em atendente humano.
+//
 // Rodar:
 //   docker compose --profile load up -d --build k6
 //   docker compose run --rm k6 run /scripts/chat.js
@@ -29,16 +37,32 @@ export const options = {
     http_req_failed: ["rate<0.01"],
   },
 };
+// Um sub-métrico só entra no resumo se tiver threshold: `max>=0` nunca falha, só o faz aparecer.
+for (const q of [
+  "s_antecipacao",
+  "s_pix",
+  "s_get_smart",
+  "s_link",
+  "c_maquina_antecipacao",
+  "c_venda_antecipacao",
+  "c_venda_taxa_handoff",
+]) {
+  options.thresholds[`http_req_duration{q:${q}}`] = ["max>=0"];
+}
 
+// `q` é a tag da pergunta no resumo do k6.
 const QUESTIONS_SIMPLE = [
-  "Como funciona a antecipação?",
-  "Quais as taxas do Pix?",
-  "O que é a Get Smart?",
-  "Como gero um link de pagamento?",
+  { q: "s_antecipacao", message: "Como funciona a antecipação?" },
+  { q: "s_pix", message: "Quais as taxas do Pix?" },
+  { q: "s_get_smart", message: "O que é a Get Smart?" },
+  { q: "s_link", message: "Como gero um link de pagamento?" },
 ];
 const QUESTIONS_COMPOUND = [
-  "Minha máquina não conecta e como funciona a antecipação?",
-  "Quando cai a venda de ontem e qual é a taxa de antecipação?",
+  { q: "c_maquina_antecipacao", message: "Minha máquina não conecta e como funciona a antecipação?" },
+  { q: "c_venda_antecipacao", message: "Quando cai a venda de ontem e como funciona a antecipação?" },
+  // A base não traz o valor da taxa de antecipação: este turno tenta duas vezes e termina em
+  // atendente humano. Fica no cenário porque esse caminho também acontece em produção.
+  { q: "c_venda_taxa_handoff", message: "Quando cai a venda de ontem e qual é a taxa de antecipação?" },
 ];
 
 function pick(arr) {
@@ -53,12 +77,12 @@ export default function (/* vuContext */) {
     Authorization: `Bearer ${token}`,
   };
   const scenario = Math.random() < 0.7 ? "simple" : "compound";
-  const message =
+  const { q, message } =
     scenario === "simple" ? pick(QUESTIONS_SIMPLE) : pick(QUESTIONS_COMPOUND);
   const res = http.post(
     `${BASE_URL}/v1/chat`,
     JSON.stringify({ message }),
-    { headers, tags: { scenario } },
+    { headers, tags: { scenario, q } },
   );
   check(res, { "status is 200": (r) => r.status === 200 });
   sleep(1);
