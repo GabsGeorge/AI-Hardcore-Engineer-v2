@@ -1,0 +1,54 @@
+{
+ "since": "2026-11-29T21:37:04+00:00",
+ "until": "2026-11-29T21:42:20+00:00",
+ "per_question": {
+  "Como funciona a antecipação?": {
+   "turns": 127,
+   "answered": 127,
+   "used_cache": 124
+  },
+  "Como gero um link de pagamento?": {
+   "turns": 151,
+   "answered": 151,
+   "used_cache": 147
+  },
+  "Minha máquina não conecta e como funciona a antecipação?": {
+   "turns": 88,
+   "answered": 65,
+   "used_cache": 86,
+   "blocked": 23
+  },
+  "O que é a Get Smart?": {
+   "turns": 154,
+   "answered": 154,
+   "used_cache": 152
+  },
+  "Quais as taxas do Pix?": {
+   "turns": 119,
+   "answered": 119,
+   "replanned": 1,
+   "used_cache": 118
+  },
+  "Quando cai a venda de ontem e como funciona a antecipação?": {
+   "turns": 79,
+   "answered": 74,
+   "used_cache": 75,
+   "blocked": 5
+  },
+  "Quando cai a venda de ontem e qual é a taxa de antecipação?": {
+   "turns": 67,
+   "handoff": 54,
+   "replanned": 67,
+   "degraded": 13
+  }
+ },
+ "total": {
+  "turns": 785,
+  "answered": 690,
+  "used_cache": 702,
+  "blocked": 28,
+  "replanned": 68,
+  "handoff": 54,
+  "degraded": 13
+ }
+}

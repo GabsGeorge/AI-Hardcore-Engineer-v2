@@ -46,6 +46,69 @@ Thresholds de bloqueio (ver `deploy/k6/chat.js`):
   `deploy/grafana/dashboards/operational.json` mostra a mesma distribuição pelo histograma
   `getnet_http_request_duration_seconds`.
 
+## Run de 2026-11-29, segunda corrida (resposta composta sem chamada de modelo)
+
+**O que mudou no código.** Até aqui, quando dois especialistas respondiam, o modelo reescrevia
+as duas respostas num texto único (`prompts/synthesize.md`): uma chamada a mais, em sequência,
+em todo turno composto (4,6 s por chamada na corrida anterior). O padrão passou a ser
+`SYNTHESIS_MODE=join`: as respostas dos especialistas saem uma depois da outra, como foram
+escritas, na ordem do plano, sem chamada de modelo. `SYNTHESIS_MODE=model` volta ao texto único.
+
+Mesmo cenário, mesmos lojistas de carga e **mesmos limites** da corrida anterior; 20 VUs × 5 min,
+`gpt-4o-mini` em todos os papéis, cache de respostas começando vazio, mesma máquina, cerca de
+18 h depois.
+
+| Cenário | média | mediana | p90 | p95 | alvo |
+|---|---|---|---|---|---|
+| simples | 4,8 s | 4,6 s | 5,3 s | **6,2 s** | < 8 s ✅ |
+| composto (as 3 perguntas) | 11,3 s | 9,3 s | 17,6 s | **18,2 s** | < 15 s ❌ |
+| erros HTTP | | | | **0/785** | < 1 % ✅ |
+
+Por pergunta ([load-2026-11-29-join.txt](data/load-2026-11-29-join.txt)) e o desfecho de cada
+turno ([outcomes-2026-11-29-join.json](data/outcomes-2026-11-29-join.json)); entre parênteses, a
+corrida anterior do mesmo dia:
+
+| Pergunta | mediana | p95 | Desfecho |
+|---|---|---|---|
+| Como funciona a antecipação? | 4,7 s (5,1) | 6,2 s (8,1) | 127 de 127 respondidas |
+| O que é a Get Smart? | 4,5 s (5,0) | 5,5 s (8,0) | 154 de 154 respondidas |
+| Como gero um link de pagamento? | 4,6 s (5,2) | 7,4 s (8,8) | 151 de 151 respondidas |
+| Quais as taxas do Pix? | 4,6 s (5,1) | 5,2 s (11,0) | 119 de 119 respondidas (1 com replanejamento) |
+| Quando cai a venda de ontem e como funciona a antecipação? | 8,2 s (13,5) | 11,3 s (17,3) | 74 de 79 respondidas, 5 trocadas pelo verificador |
+| Minha máquina não conecta e como funciona a antecipação? | 9,2 s (15,4) | 10,3 s (18,5) | 65 de 88 respondidas, 23 trocadas pelo verificador |
+| Quando cai a venda de ontem e qual é a taxa de antecipação? | 17,2 s (19,7) | 21,0 s (23,7) | 0 de 67 respondidas: 54 encaminhadas, 13 com resposta degradada; todas com replanejamento |
+
+**O que esta corrida mostra.**
+
+- **As duas perguntas compostas que a base responde ficaram dentro dos 15 s**: p95 de 11,3 s e
+  10,3 s (antes 17,3 s e 18,5 s), mediana de 8,2 s e 9,2 s. A etapa de síntese deixou de
+  esperar o modelo (tempo médio do nó: menos de 1 ms). Tempos por etapa em
+  [stages-2026-11-29-join.json](data/stages-2026-11-29-join.json): entrada 2,6 s, especialista
+  de conta 3,9 s, verificador de saída 1,5 s.
+- **O cenário composto continua acima da meta (18,2 s) por causa de uma pergunta.** "Quando cai
+  a venda de ontem e qual é a taxa de antecipação?" foi 67 dos 234 pedidos compostos (29%) e
+  levou 17,2 s de mediana: a base não tem o valor da taxa, a resposta de conhecimento volta com
+  confiança 0,4, o supervisor replaneja, repete o 0,4 e encaminha (REQ-ORC-03). São duas
+  rodadas de especialistas, e a síntese nem roda nesse caminho. Como o p95 é calculado sobre as
+  três perguntas juntas, ele cai dentro dessa pergunta.
+- **O p95 simples ficou em 6,2 s, dentro da meta.** A mudança não toca o caminho da pergunta
+  simples. O que ela muda sob carga é o número de chamadas ao modelo em andamento ao mesmo
+  tempo (uma a menos por turno composto); não isolei quanto da diferença vem daí e quanto é
+  variação entre corridas. As três corridas com este caminho simples deram 7,6 s, 9,2 s e
+  6,2 s: a meta de 8 s foi atendida em duas de três.
+- **O verificador de saída trocou 28 de 167 respostas compostas (17%)**, contra 49 de 136 (36%)
+  na corrida anterior: 5 de 79 na pergunta da venda (antes 27 de 81) e 23 de 88 na da máquina
+  (antes 22 de 55). A resposta agora é o texto dos especialistas sem reescrita; não medi por
+  que isso muda o julgamento do verificador, e ele não foi alterado. Continua sendo um problema
+  de qualidade aberto.
+- **O que se perde.** A resposta composta deixa de ser um texto único: são as duas respostas em
+  sequência, e a primeira pode terminar com a sua própria frase de fecho ("Se precisar de mais
+  ajuda, posso passar a conversa para um agente humano.") antes de a segunda começar. Também
+  não há rascunho enquanto a resposta é gerada (não há geração): em pergunta composta a
+  resposta chega inteira, já verificada.
+- **A resposta degradada apareceu em 13 dos 67 turnos da pergunta da taxa** (5 de 53 na corrida
+  anterior), no lugar do encaminhamento. Não investigado nesta rodada.
+
 ## Run de 2026-11-29 (lojistas de carga com dados de conta; tempo por pergunta)
 
 **O que mudou no cenário, e por quê.** Li os 204 turnos compostos gravados na corrida de

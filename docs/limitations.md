@@ -242,7 +242,9 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
 
 - **Onde**: grafo inteiro (`gpt-4o-mini` em até 6 chamadas sequenciais por turno: guardrail de
   entrada, supervisor, reescrita da busca, especialista, síntese quando há mais de um,
-  guardrail de saída).
+  guardrail de saída). Desde 2026-11-29 a síntese só chama o modelo com
+  `SYNTHESIS_MODE=model`; o padrão (`join`) entrega as respostas dos especialistas em
+  sequência, sem modelo.
 - **Medições com 20 usuários × 5 min** (meta: p95 8 s simples / 15 s composto):
 
   | Rodada | p95 simples | p95 composto | média simples | pedidos | erros |
@@ -255,6 +257,7 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   | 2026-11-28, `main` (`ceb2df6`), sem cache | 19,8 s | 21,8 s | 10,0 s | 482 | 0 |
   | **2026-11-28, + cache de respostas verificadas (começando vazio)** | **7,6 s** | **22,3 s** | **5,3 s** | **649** | 0 |
   | 2026-11-29, mesmo código, lojistas de carga com dados de conta | 9,2 s | 21,4 s | 5,8 s | 621 | 0 |
+  | **2026-11-29, + resposta composta sem chamada de modelo** | **6,2 s** | **18,2 s** | **4,8 s** | **785** | 0 |
 
   Saídas em [reports/data/load-2026-11-26.txt](reports/data/load-2026-11-26.txt),
   [load-2026-11-26-pool30.txt](reports/data/load-2026-11-26-pool30.txt) e
@@ -363,6 +366,16 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   seguinte ele foi o começo exato da resposta final. O teste da correção achou um segundo
   defeito: quando o texto encurtava (dois marcadores da mesma página viram um), o servidor
   parava de enviar `token` até o fim do turno. Corrigido no mesmo commit.
+- **Resposta composta sem chamada de modelo (2026-11-29)**: a síntese por modelo era uma
+  quarta etapa em sequência em todo turno composto (4,6 s por chamada sob carga). O padrão
+  passou a `SYNTHESIS_MODE=join`. Sob a mesma carga, as duas perguntas compostas que a base
+  responde foram de 17,3 s e 18,5 s de p95 para 11,3 s e 10,3 s, e o verificador de saída
+  trocou 28 de 167 respostas compostas, contra 49 de 136
+  ([load-test.md](reports/load-test.md)). **Custo**: a resposta são as duas respostas em
+  sequência, não um texto único, e a pergunta composta não tem mais rascunho (as linhas
+  "Composta" da tabela acima e o trade-off abaixo valem para `SYNTHESIS_MODE=model`). O
+  cenário composto segue acima dos 15 s (18,2 s) por causa da pergunta da taxa de
+  antecipação, que passa por duas rodadas de especialistas antes de ir para um atendente.
 - **O trade-off do rascunho, visto na prática** (mesmas duas rodadas, 46 turnos): em 3 de 6
   turnos da pergunta composta "Minha máquina não conecta e como funciona a antecipação?" o
   verificador de saída bloqueou a síntese, e o lojista leu de 600 a 900 caracteres de rascunho

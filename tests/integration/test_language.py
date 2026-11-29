@@ -46,6 +46,7 @@ async def test_terminal_replies_follow_the_planner_language(
     assert (await safe_response(_state(message, language)))["final_response"].startswith(safe)
 
 
+@pytest.mark.usefixtures("model_synthesis")
 async def test_synthesis_asks_the_model_for_the_user_language(fake_llm: FakeLLM) -> None:
     fake_llm.script(synthesize=["Here is the answer."])
     out = await synthesize(_state(EN, "en", [_answer("knowledge", "a"), _answer("support", "b")]))

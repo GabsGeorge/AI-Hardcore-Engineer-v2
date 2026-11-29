@@ -5,7 +5,11 @@ here as chunks. Only the text the merchant will read is forwarded:
 
 - with one specialist in the plan, that specialist's answer (the ``answer`` field of the knowledge
   specialist's structured output, or the support specialist's final text);
-- with several, only the synthesis. Classifier, planner, search rewrite and verifier never show.
+- with several, only the synthesis, when a model writes it (``SYNTHESIS_MODE=model``). In the
+  default ``join`` mode the compound reply is put together with no model call, so there is no
+  draft: it arrives whole, already verified, in ``done``.
+
+Classifier, planner, search rewrite and verifier never show.
 
 The output guardrail has not run yet when this text leaves, so what it does deterministically is
 applied to the stream itself, and the rest is covered by the final event:
