@@ -10,8 +10,8 @@ na própria máquina — não há dependência de Python ou `make` no host.**
 > **Status**: spec **001** (multi-agent) com as 180 tasks fechadas e spec **002-web-ui** com
 > as 105 fechadas (a última, T056, reenvio do fluxo sem duplicar, em 2026-11-28:
 > [docs/limitations.md](docs/limitations.md) §6).
-> Testes: **846** no backend (pytest: 430 de unidade, 59 de contrato, 230 de integração, 107 de
-> segurança, 20 de repositório/infra; 843 passam e 3 são pulados),
+> Testes: **907** no backend (pytest: 460 de unidade, 60 de contrato, 260 de integração, 107 de
+> segurança, 20 de repositório/infra; 904 passam e 3 são pulados),
 > **164** no frontend (Vitest) e **30** E2E (Playwright: 20 contra a stack real e 10 com a api
 > simulada no navegador; mais 6 visuais
 > pulados por padrão). Os 21 cenários do golden set também rodam no CI, com o modelo roteirizado.
@@ -454,26 +454,11 @@ usuários de carga e emite os tokens está em
 docker compose --profile load run --rm -e AUTH_TOKENS="${TOKENS}" k6 run /scripts/chat.js
 ```
 
-Thresholds de bloqueio: p95 simples < 8 s, composto < 15 s, erros < 1 %. Na rodada do QA
-independente (2026-11-26, 20 usuários × 5 min, `gpt-4o-mini`) o p95 ficou em 17,7 s (simples) e
-18,4 s (composto); na carga da rodada 3 do mesmo QA, 28,3 s e 27,3 s, sem erros (0/75); e em
-2026-11-26, com o plano em paralelo e o pool de 30 conexões, 17,8 s e 28,0 s, 0 erros em 459
-pedidos (25,4 s e 30,6 s só com o plano em paralelo). Em **2026-11-27**, com a busca em paralelo
-com a reescrita e as consultas do plano no lugar da reescrita, **16,5 s e 21,7 s**, 0 erros em 503
-pedidos ([load-2026-11-27.txt](docs/reports/data/load-2026-11-27.txt)). Em **2026-11-28**, a
-`main` sem cache deu 19,8 s e 21,8 s (482 pedidos), e com o cache de respostas de conhecimento
-já verificadas, começando vazio, **7,6 s (dentro da meta, com pouca folga) e 22,3 s (acima)**,
-0 erros em 649 pedidos. Em **2026-11-29**, com o mesmo código e os lojistas de carga com dados
-de conta, **9,2 s e 21,4 s**, 0 erros em 621 pedidos: o simples não repetiu a meta e as compostas
-que a base responde ficaram em 17,3 s e 18,5 s. Na segunda corrida de **2026-11-29**, com a
-resposta composta montada sem chamada de modelo, **6,2 s e 18,2 s**, 0 erros em 785 pedidos: as
-duas compostas que a base responde ficaram em 10,3 s e 11,3 s, e a que termina em atendente
-(21,0 s) mantém o cenário composto acima da meta. Em **2026-11-30**, com a parte respondida
-entregue junto do encaminhamento e a segunda rodada só do que falhou, **5,7 s e 18,0 s**, 0 erros
-em 758 pedidos: nos 70 turnos encaminhados o lojista recebeu a resposta da venda, e o tempo
-dessa pergunta não caiu (19,1 s). O cenário tem perguntas fixas, e 82% a 89% dos
-turnos usaram o cache; o composto segue acima da meta: ver [docs/reports/load-test.md](docs/reports/load-test.md)
-e [docs/limitations.md](docs/limitations.md) §11.
+Thresholds de bloqueio: p95 simples < 8 s, composto < 15 s, erros < 1 %. Na última corrida
+(2026-11-30, 20 usuários × 5 min, `gpt-4o-mini`), o p95 foi de **5,7 s** (simples) e **18,0 s**
+(composto), com 0 erros em 758 pedidos. O histórico das corridas, o tempo por pergunta e a
+análise estão em [docs/reports/load-test.md](docs/reports/load-test.md) e em
+[docs/limitations.md](docs/limitations.md) §11.
 
 ---
 
@@ -518,17 +503,8 @@ jornada por perfil em [apps/web/PRODUCT.md](apps/web/PRODUCT.md).
   idempotência, fallback de modelo, expurgo/LGPD, streaming SSE, UI web (lojista, operador, admin),
   tracing com Tempo, métricas e dashboards no Grafana, avaliação online, k6, CI com gates
   (lint, tipos, testes, E2E, gitleaks, Trivy).
-- **O que não está entregue ou não atinge a meta**: p95 composto sob carga acima do SLO (18,0 s
-  contra 15 s na última corrida: as perguntas compostas que a base responde ficam em 10 a 11 s,
-  e a que termina em atendente, em 19 s, puxa o cenário; nela o lojista já recebe a parte
-  respondida, mas as duas tentativas continuam); p95 simples dentro da meta de 8 s em três de
-  quatro corridas (7,6 s, 9,2 s, 6,2 s e 5,7 s); o verificador de saída troca parte das respostas
-  compostas por "não encontrei base" (32 de 164 na última corrida, 28 de 167 e 49 de 136 nas
-  anteriores; as 5 trocadas que foram conferidas à mão batiam com os dados da conta); a
-  resposta do especialista de conta só passa pela checagem de fontes quando ele buscou na
-  base (corrigido em 2026-11-30 para esse caso; sem a busca não há checagem),
-  e recall@5 de 0,702 no conjunto de calibração (holdout: 0,967) — lista completa em
-  [docs/limitations.md](docs/limitations.md).
+- **Limitações medidas e trade-offs**: [docs/limitations.md](docs/limitations.md), com causa,
+  números e caminho de evolução de cada uma.
 
 ---
 
@@ -714,13 +690,6 @@ docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm tests
   (fail-open, compensado pela identidade só no token e pelo guardrail de saída).
 - Circuit breaker por processo. A reconexão do fluxo do chat entrega só a resposta final, sem
   retomar o rascunho ([docs/limitations.md](docs/limitations.md) §6).
-- Latência com o modelo real: com 20 usuários, em 2026-11-28, p95 de 7,6 s (simples, dentro da
-  meta de 8 s) e 22,3 s (composto, acima da meta de 15 s) com o cache de respostas de
-  conhecimento já verificadas; sem ele, 19,8 s e 21,8 s. Em 2026-11-29, mesmo código, 9,2 s e
-  21,4 s; no mesmo dia, com a resposta composta montada sem chamada de modelo, 6,2 s e 18,2 s;
-  em 2026-11-30, 5,7 s e 18,0 s. O simples passou em três de quatro corridas; o composto segue
-  acima por causa da pergunta que termina em atendente. O ganho do cache vale para perguntas que se repetem (82% a 89% dos
-  turnos do cenário).
 - Respostas do QA independente (2026-11-26), achado por achado:
   [docs/reports/qa-e2e-resposta.md](docs/reports/qa-e2e-resposta.md).
 
