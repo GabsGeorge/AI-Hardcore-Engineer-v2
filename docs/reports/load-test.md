@@ -46,6 +46,100 @@ Thresholds de bloqueio (ver `deploy/k6/chat.js`):
   `deploy/grafana/dashboards/operational.json` mostra a mesma distribuição pelo histograma
   `getnet_http_request_duration_seconds`.
 
+## Run de 2026-11-30 (parte respondida entregue no encaminhamento; segunda rodada só do que falhou)
+
+**O que mudou no código.** Três correções, nenhuma mexe em limiar, guardrail ou na regra da
+segunda tentativa (REQ-ORC-03, REQ-HITL-01):
+
+1. **A parte que o agente respondeu bem é entregue quando o resto vai para um atendente**
+   (`src/app/graph/partial.py`). Antes, com uma parte abaixo de `CONFIDENCE_REPLAN` o turno
+   inteiro era encaminhado, e o lojista recebia só "Encaminhei sua conversa". Agora os
+   resultados com confiança igual ou acima do mesmo limiar são mostrados, depois de passar pelo
+   mesmo guardrail de saída (máscara de PII, promessa financeira, grounding), seguidos do aviso
+   que cita a pergunta encaminhada. Uma parte que o verificador recusa não é mostrada.
+2. **A segunda rodada roda só o que não passou** (`settled_agents` em
+   `src/app/graph/supervisor.py`). O plano refeito repetia o primeiro, e o especialista que já
+   tinha respondido com confiança 1,0 era chamado de novo para a mesma pergunta. Agora o
+   resultado dele fica valendo; uma pergunta nova para ele, ou um resultado dele abaixo do
+   limiar, ainda o roda de novo. A parte fraca continua tendo as duas tentativas.
+3. **"Hoje" é o dia do lojista** (`src/app/core/clock.py`). O servidor contava o dia em UTC e
+   os dados da conta são agrupados no horário de Brasília: das 21 h à meia-noite, "ontem"
+   apontava para o dia errado.
+
+**Medido antes da mudança, com o modelo real** (2026-11-29, 22 h 20 de Brasília, 3 turnos de
+"Quando cai a venda de ontem e qual é a taxa de antecipação?", um por vez): os 3 terminaram só
+com o aviso de encaminhamento, em 17,6 a 19,0 s; a segunda rodada repetiu as duas subtarefas
+nos 3, com 17,8 a 17,9 mil tokens de um limite de 20 mil; em 2 dos 3 a resposta da conta mudou
+de uma rodada para a outra, e em 4 das 6 respostas da conta o especialista disse "não encontrei
+vendas registradas para ontem", havendo vendas no dia anterior de Brasília (as outras 2
+respostas as trouxeram: R$ 460,65 em 3 transações). O servidor já estava no dia seguinte; que
+essa seja a causa das 4 respostas é a leitura, não foi isolado com o modelo real.
+
+Mesmo cenário, mesmos lojistas de carga e **mesmos limites**; 20 VUs × 5 min, `gpt-4o-mini` em
+todos os papéis, cache de respostas começando vazio, mesma máquina, cerca de 5 h 30 depois da
+corrida anterior. Os dados de demonstração foram semeados de novo para o dia (referência
+2026-11-30), como o job `ingest` faz.
+
+| Cenário | média | mediana | p90 | p95 | alvo |
+|---|---|---|---|---|---|
+| simples | 4,9 s | 4,5 s | 5,3 s | **5,7 s** | < 8 s ✅ |
+| composto (as 3 perguntas) | 11,6 s | 9,4 s | 17,5 s | **18,0 s** | < 15 s ❌ |
+| erros HTTP | | | | **0/758** | < 1 % ✅ |
+
+Por pergunta ([load-2026-11-30-partial.txt](data/load-2026-11-30-partial.txt)) e o desfecho de
+cada turno ([outcomes-2026-11-30-partial.json](data/outcomes-2026-11-30-partial.json)); entre
+parênteses, a corrida anterior:
+
+| Pergunta | mediana | p95 | Desfecho |
+|---|---|---|---|
+| Como funciona a antecipação? | 4,6 s (4,7) | 5,5 s (6,2) | 112 de 112 respondidas |
+| O que é a Get Smart? | 4,5 s (4,5) | 5,6 s (5,5) | 147 de 147 respondidas |
+| Como gero um link de pagamento? | 4,6 s (4,6) | 6,7 s (7,4) | 124 de 124 respondidas |
+| Quais as taxas do Pix? | 4,5 s (4,6) | 6,0 s (5,2) | 139 de 139 respondidas (4 com replanejamento) |
+| Quando cai a venda de ontem e como funciona a antecipação? | 8,8 s (8,2) | 10,1 s (11,3) | 89 de 89 respondidas |
+| Minha máquina não conecta e como funciona a antecipação? | 9,2 s (9,2) | 10,6 s (10,3) | 43 de 75 respondidas, 32 trocadas pelo verificador |
+| Quando cai a venda de ontem e qual é a taxa de antecipação? | 17,0 s (17,2) | 19,1 s (21,0) | 70 de 72 encaminhadas, as 70 com a resposta da venda; 2 respondidas sem atendente (ver abaixo); nenhuma degradada |
+
+**O que esta corrida mostra.**
+
+- **O lojista deixou de sair sem nada.** Nos 70 turnos encaminhados da pergunta da taxa, a
+  resposta trouxe quando cai a venda de ontem (R$ 460,65, nos 70) e o aviso "Encaminhei para um
+  atendente humano a parte que não consegui responder com segurança: "Qual é a taxa de
+  antecipação?"". Na corrida anterior eram 54 avisos de encaminhamento sem resposta e 13
+  respostas degradadas.
+- **Nenhuma resposta degradada (13 de 67 antes).** O turno usou até 17,3 mil tokens (mediana
+  17,3 mil) do limite de 20 mil, com o especialista de conta rodando uma vez; o nó de suporte
+  rodou cerca de 240 vezes para 236 turnos compostos, contra cerca de 300 para 234 (contador
+  do Prometheus, que inclui os poucos turnos de sonda feitos antes de cada carga;
+  [stages-2026-11-30-partial.json](data/stages-2026-11-30-partial.json)). A leitura é que a
+  segunda rodada completa estourava o limite em parte dos turnos; não reproduzi um turno
+  degradado para confirmar.
+- **O tempo não caiu.** A pergunta da taxa ficou em 17,0 s de mediana (17,2 s antes) e 19,1 s
+  de p95 (21,0 s), e o cenário composto em 18,0 s (18,2 s), acima da meta de 15 s. Os dois
+  especialistas rodam em paralelo e a perna longa da segunda rodada é a de conhecimento
+  (reescrita da busca e resposta, que nunca vem do cache quando a confiança é baixa): tirar a
+  de conta economiza tokens, não espera. O turno segue com plano, duas rodadas de conhecimento,
+  plano de novo e o resumo para o atendente. Só deixar de fazer a segunda tentativa o poria
+  abaixo dos 15 s, e isso muda o REQ-ORC-03: não foi feito.
+- **O p95 simples ficou em 5,7 s.** O caminho simples não foi tocado; as quatro corridas com ele
+  deram 7,6 s, 9,2 s, 6,2 s e 5,7 s: dentro da meta de 8 s em três de quatro.
+- **O verificador de saída trocou 32 de 164 respostas compostas (20%)**, contra 28 de 167 (17%):
+  0 de 89 na pergunta da venda (antes 5 de 79) e 32 de 75 na da máquina (antes 23 de 88). Esse
+  caminho não foi alterado e o verificador também não; a diferença entre corridas não foi
+  investigada. Continua sendo o problema de qualidade aberto (limitations §14).
+- **Achado novo: 2 dos 72 turnos da pergunta da taxa foram respondidos sem verificação de
+  fontes.** Neles o planejador mandou as duas subtarefas para o especialista de conta, que
+  buscou na base (`search_knowledge_base`, permitido a ele) e respondeu sobre a taxa com
+  confiança 1,0, porque a confiança dele vem do sucesso das ferramentas. O guardrail de saída
+  só faz a checagem de grounding quando há resultado do especialista de conhecimento com
+  fontes, então essa resposta passou sem ela e sem lista de fontes. O texto das duas não
+  inventa valor (diz que a taxa é uma cobrança da antecipação e aponta a página da Getnet), mas
+  o caminho não é verificado. É anterior a esta mudança e não foi corrigido aqui
+  (limitations §14).
+- **O fuso não foi observado com o modelo real**: a janela das 21 h à meia-noite já tinha
+  passado quando a correção ficou pronta. Está coberto por teste com relógio fixo
+  (`tests/unit/test_merchant_clock.py`).
+
 ## Run de 2026-11-29, segunda corrida (resposta composta sem chamada de modelo)
 
 **O que mudou no código.** Até aqui, quando dois especialistas respondiam, o modelo reescrevia

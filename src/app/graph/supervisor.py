@@ -4,6 +4,7 @@ The LLM only produces the structured plan. Whether to synthesize, replan, escala
 decided by `decide`, a pure function, so routing and termination are testable without a model.
 """
 
+import re
 from typing import Any, Literal
 
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
@@ -14,6 +15,7 @@ from app.core.config import Settings, get_settings
 from app.core.llm import get_model
 from app.core.prompts import load_prompt
 from app.graph.memory import MEMORY_MAX_MESSAGES
+from app.graph.partial import answer_passed, answered_part
 from app.graph.state import REPLAN_ID, AgentResult, AgentState, PlanModel, current_results
 from app.graph.synthesize import language_cues, settle_language
 from app.observability.metrics import ROUTE_TAKEN
@@ -38,6 +40,39 @@ def decide(results: list[AgentResult], attempts: int, settings: Settings) -> Dec
     if attempts >= 1:
         return "escalate"
     return "replan"
+
+
+def _same_question(text: str) -> str:
+    """A subtask query reduced to its words, so the same question is recognised across rounds."""
+    return " ".join(re.findall(r"\w+", text.casefold()))
+
+
+def settled_agents(state: AgentState, plan: PlanModel, settings: Settings) -> set[str]:
+    """Specialists the replanned round does not need to run again: every result they have in
+    force passed, and the new plan only asks them questions they already answered.
+
+    The replan used to run the whole plan again. In the 49 replanned turns of 2026-11-28 and the
+    67 of the load run of 2026-11-29 the second plan repeated the first, so a specialist that had
+    answered with confidence 1.0 was called again for the same question: more tokens (17.9k of
+    the 20k budget in the compound fee turn), more time, and a second answer that replaced the
+    first and could differ from it. Its result of the earlier round stays in force
+    (`current_results`). A new question for that specialist, or a result of its own below the
+    bar, runs it again: the replan is still free to try another strategy or agent (REQ-ORC-03).
+    """
+    asked = {
+        str(s.get("id")): _same_question(str(s.get("query") or ""))
+        for s in (state.get("plan") or {}).get("subtasks") or []
+    }
+    in_force = current_results(state)
+    settled: set[str] = set()
+    for agent in {subtask.agent for subtask in plan.subtasks}:
+        mine = [r for r in in_force if r["agent"] == agent]
+        if not mine or not all(answer_passed(r, settings) for r in mine):
+            continue
+        answered = {asked[r["subtask_id"]] for r in mine if r["subtask_id"] in asked}
+        if all(_same_question(s.query) in answered for s in plan.subtasks if s.agent == agent):
+            settled.add(agent)
+    return settled
 
 
 def _planner_messages(state: AgentState) -> list[BaseMessage]:
@@ -109,7 +144,11 @@ async def plan_turn(state: AgentState) -> tuple[PlanModel | None, int]:
         return None, tokens
 
 
-def _dispatch(plan: PlanModel, update: dict[str, Any]) -> Command[Any]:
+def _dispatch(
+    plan: PlanModel, update: dict[str, Any], settled: frozenset[str] = frozenset()
+) -> Command[Any]:
+    """Sends each subtask to its specialist. `settled` names specialists whose earlier results
+    stay in force (a replanned round): their subtasks stay in the plan and are not sent."""
     if "escalation" in plan.route or plan.sensitive:
         ROUTE_TAKEN.labels("escalation").inc()
         if plan.sensitive:  # without this the escalation node files it as "human_request"
@@ -125,11 +164,11 @@ def _dispatch(plan: PlanModel, update: dict[str, Any]) -> Command[Any]:
         # decide → escalate branch does.
         update["route_trace"] = ["supervisor", "escalation"]
         return Command(goto="escalation", update=update)
+    subtasks = [st for st in plan.subtasks if st.agent not in settled]
     sends = [
-        Send(st.agent, {"subtask": st.model_dump(), "language": plan.language})
-        for st in plan.subtasks
+        Send(st.agent, {"subtask": st.model_dump(), "language": plan.language}) for st in subtasks
     ]
-    for st in plan.subtasks:
+    for st in subtasks:
         ROUTE_TAKEN.labels(st.agent).inc()
     return Command(goto=sends, update=update)
 
@@ -181,6 +220,9 @@ async def supervisor(state: AgentState, config: RunnableConfig) -> Command[Any]:
         # escalation_node pausa com interrupt e nunca chega a emitir o seu proprio
         # route_trace na primeira passada.
         update["route_trace"] = ["supervisor", "escalation"]
+        # What the turn did answer well is shown now, verified; only the rest waits for the
+        # operator (app/graph/partial.py).
+        update |= await answered_part(state)
         return Command(goto="escalation", update=update)
     if decision == "replan":
         # Replan with a second strategy: give the planner the history of what did not work so
@@ -196,5 +238,8 @@ async def supervisor(state: AgentState, config: RunnableConfig) -> Command[Any]:
         for index, subtask in enumerate(plan.subtasks, 1):
             subtask.id = f"r{attempts + 1}-{index}"
         update |= {"plan": plan.model_dump(), "language": plan.language}
-        return _dispatch(plan, update)
+        settled = settled_agents(state, plan, settings)
+        if settled >= {subtask.agent for subtask in plan.subtasks}:
+            settled = set()  # nothing left to run: the round runs as planned
+        return _dispatch(plan, update, frozenset(settled))
     return Command(goto="degraded_response", update=update)

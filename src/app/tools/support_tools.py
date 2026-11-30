@@ -10,6 +10,7 @@ import psycopg
 from langchain_core.runnables import RunnableConfig
 
 from app.agents.common import ToolImpl
+from app.core.clock import merchant_today
 from app.core.config import get_settings
 from app.core.resilience import with_retry
 from app.db import support_repo
@@ -83,8 +84,9 @@ def _language(config: RunnableConfig) -> str:
 
 
 def reference_date() -> date:
-    """Mock data is relative to SEED_REFERENCE_DATE when set (tests, demos), else today."""
-    return get_settings().seed_reference_date or date.today()
+    """Mock data is relative to SEED_REFERENCE_DATE when set (tests, demos), else today in the
+    merchants' timezone (the day the account queries group by), never the server's UTC day."""
+    return get_settings().seed_reference_date or merchant_today()
 
 
 def _checks(row: dict[str, Any], lang: str) -> list[str]:

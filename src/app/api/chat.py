@@ -31,6 +31,7 @@ from app.core.config import get_settings
 from app.core.errors import AppError, forbidden
 from app.db import repo
 from app.db.pool import get_pool
+from app.graph.partial import answer_passed
 from app.graph.state import current_results
 from app.guardrails.pii import mask
 from app.observability.logging import get_logger
@@ -95,6 +96,8 @@ def _flag(flags: list[str], stage: str, order: tuple[str, ...]) -> str:
 # A turn that ends in a pending handoff has no synthesized reply (the graph is paused inside the
 # escalation node). Before QA-R3-004 the API returned `response: ""`: the web UI hides that empty
 # bubble behind the handoff banner, but an API client got nothing to show the merchant.
+# A compound turn whose other part was answered carries that part in `final_response`, with a
+# notice of its own (app/graph/partial.py): it is returned as stored and this text is not used.
 HANDOFF_ACK = {
     "pt": "Encaminhei sua conversa para um atendente humano. A resposta aparece aqui assim que "
     "ele responder.",
@@ -114,9 +117,15 @@ def build_response(state: dict[str, Any], conversation_id: UUID, trace_id: str) 
         text = HANDOFF_ACK.get(state.get("language") or "pt", HANDOFF_ACK["pt"])
     output_flag = _flag(flags, "output", ("blocked", "rewritten"))
     sources: dict[str, dict[str, Any]] = {}
+    cited = ok
+    if state.get("final_response") and escalation.get("status") == "awaiting_human":
+        # Part of the turn was answered and the rest went to an operator (app/graph/partial.py):
+        # the pages listed are those of the answers shown, not of the part that was passed on.
+        settings = get_settings()
+        cited = [r for r in ok if answer_passed(r, settings)]
     # A reply the output guard replaced ("não encontrei base suficiente", a rewritten promise) is
     # no longer built on the consulted pages; listing them under it reads as if it were.
-    for r in [] if output_flag in ("blocked", "rewritten") else ok:
+    for r in [] if output_flag in ("blocked", "rewritten") else cited:
         for src in r.get("sources", []):
             # Só http/https chega ao navegador: uma página ou resultado web com `javascript:`
             # ou `data:` viraria um link clicável na lista de fontes (A3, LLM05).

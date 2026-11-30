@@ -8,11 +8,11 @@ again; a changed one has its chunks replaced, so they get new ids and the BM25 f
 import asyncio
 import hashlib
 import os
-from datetime import date
 from typing import Any
 
 import httpx
 
+from app.core.clock import merchant_today
 from app.core.config import get_settings
 from app.core.llm import get_embeddings
 from app.db.migrate import apply_seed, migrate
@@ -143,7 +143,7 @@ async def main() -> None:
         # Mock data belongs to local/test only: it deletes and reinserts the seed merchants.
         seeded = False
         if settings.app_env != "production":
-            seeded = await apply_seed(pool, settings.seed_reference_date or date.today())
+            seeded = await apply_seed(pool, settings.seed_reference_date or merchant_today())
         key = settings.openai_api_key
         existing = await kb_document_count(pool)
         skip = crawl_decision(
