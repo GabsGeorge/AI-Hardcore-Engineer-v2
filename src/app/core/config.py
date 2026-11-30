@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     db_pool_max_size: int = Field(10, ge=2, le=100)
     confidence_replan: float = Field(0.70, ge=0, le=1)
     confidence_escalate_hard: float = Field(0.40, ge=0, le=1)
+    # How a compound turn (several specialists) becomes one reply. `join` puts the specialists'
+    # answers one after the other, in the order of the plan, with no model call; `model` asks the
+    # model to rewrite them as one text (prompts/synthesize.md), which was one more model call in
+    # sequence on every compound turn (4,6 s on average, docs/reports/load-test.md).
+    synthesis_mode: Literal["join", "model"] = "join"
     # Estratégia de retrieval escolhida pelos dados de `evals/retrieval_compare.py` (ADR 0003):
     # densa venceu híbrida e híbrida+rerank em recall@5, MRR e nDCG@5 neste corpus.
     rag_strategy: Literal["dense", "hybrid_rerank"] = "dense"

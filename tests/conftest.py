@@ -34,6 +34,7 @@ from psycopg_pool import AsyncConnectionPool  # noqa: E402
 
 from app.api.auth import create_token  # noqa: E402
 from app.core import llm  # noqa: E402
+from app.core.config import get_settings  # noqa: E402
 from app.db import pool as pool_module  # noqa: E402
 from app.main import create_app  # noqa: E402
 from tests.fakes import FakeLLM, SpyGraph, fake_embeddings  # noqa: E402
@@ -94,6 +95,13 @@ async def db_pool(session_pool: AsyncConnectionPool) -> AsyncConnectionPool:
                 (user_id, role, name),
             )
     return session_pool
+
+
+@pytest.fixture
+def model_synthesis(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Compound replies rewritten by the model (SYNTHESIS_MODE=model). The default is `join`,
+    which makes no model call; the tests of the model path ask for this fixture."""
+    monkeypatch.setattr(get_settings(), "synthesis_mode", "model")
 
 
 @pytest.fixture

@@ -188,6 +188,7 @@ def test_an_agent_the_replan_did_not_run_keeps_its_result() -> None:
     ]
 
 
+@pytest.mark.usefixtures("model_synthesis")
 async def test_its_good_answer_is_still_synthesized(fake_llm: FakeLLM) -> None:
     state = _narrower_replan(0.9)
     cmd = await supervisor(state, CONFIG)  # type: ignore[arg-type]
@@ -198,6 +199,16 @@ async def test_its_good_answer_is_still_synthesized(fake_llm: FakeLLM) -> None:
     prompt = fake_llm.prompts("synthesize")
     assert "Sua Get Mini está offline" in prompt
     assert "Antecipação completa" in prompt and "Antecipação parcial" not in prompt
+
+
+async def test_its_good_answer_is_joined_with_the_replanned_one(fake_llm: FakeLLM) -> None:
+    """Default mode (no model call): the support answer of round 1 and the knowledge answer
+    of the replan, never the answer the replan replaced."""
+    out = await synthesize(_narrower_replan(0.9))  # type: ignore[arg-type]
+    assert out["final_response"] == (
+        "Sua Get Mini está offline (NO_SIGNAL).\n\nAntecipação completa [1]."
+    )
+    assert fake_llm.calls == []
 
 
 async def test_its_weak_result_still_escalates(fake_llm: FakeLLM) -> None:
@@ -214,9 +225,10 @@ async def test_a_first_round_id_shaped_like_a_replan_id_is_renamed(fake_llm: Fak
     assert [send.arg["subtask"]["id"] for send in cmd.goto] == ["s1"]
 
 
-async def test_the_graph_keeps_the_support_answer_after_a_narrower_replan(
-    fake_llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def _narrower_replan_turn(
+    fake_llm: FakeLLM, monkeypatch: pytest.MonkeyPatch, thread: str, **scripts: Any
+) -> dict[str, Any]:
+    """The real graph: support + knowledge (0.6), then a replan that runs knowledge only."""
     import app.graph.builder as builder
 
     confidences = iter([0.6, 0.8])
@@ -232,11 +244,10 @@ async def test_the_graph_keeps_the_support_answer_after_a_narrower_replan(
     monkeypatch.setattr(builder, "knowledge_node", knowledge)
     monkeypatch.setattr(builder, "support_node", support)
     fake_llm.script(
-        supervisor=[make_plan("support", "knowledge"), make_plan("knowledge")],
-        synthesize=["Resposta composta."],
+        supervisor=[make_plan("support", "knowledge"), make_plan("knowledge")], **scripts
     )
     graph = build_graph(InMemorySaver())
-    out = await graph.ainvoke(
+    result: dict[str, Any] = await graph.ainvoke(
         {
             "messages": [
                 HumanMessage(content="Minha máquina não conecta e como funciona a antecipação?")
@@ -245,10 +256,30 @@ async def test_the_graph_keeps_the_support_answer_after_a_narrower_replan(
             "step": 0,
             "attempts": 0,
         },
-        CONFIG | {"configurable": {**CONFIG["configurable"], "thread_id": "narrower"}},
+        CONFIG | {"configurable": {**CONFIG["configurable"], "thread_id": thread}},
+    )
+    return result
+
+
+@pytest.mark.usefixtures("model_synthesis")
+async def test_the_graph_keeps_the_support_answer_after_a_narrower_replan(
+    fake_llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    out = await _narrower_replan_turn(
+        fake_llm, monkeypatch, "narrower", synthesize=["Resposta composta."]
     )
     assert out["route_trace"][-2:] == ["synthesize", "output_guardrail"]
     assert out["final_response"] == "Resposta composta."
     prompt = fake_llm.prompts("synthesize")
     assert "Sua Get Mini está offline" in prompt and "Antecipação 0.8." in prompt
     assert "Antecipação 0.6." not in prompt
+
+
+async def test_the_graph_joins_the_support_answer_after_a_narrower_replan(
+    fake_llm: FakeLLM, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The same turn in the default mode: the reply is the two answers in force, joined."""
+    out = await _narrower_replan_turn(fake_llm, monkeypatch, "narrower-join")
+    assert out["route_trace"][-2:] == ["synthesize", "output_guardrail"]
+    assert out["final_response"] == "Sua Get Mini está offline (NO_SIGNAL).\n\nAntecipação 0.8."
+    assert "synthesize" not in [role for role, _ in fake_llm.calls]

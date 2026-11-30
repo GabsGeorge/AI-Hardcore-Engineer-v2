@@ -157,8 +157,9 @@ POST /v1/chat → [auth] → [identidade só no config, nunca no state (ADR 0005
 - **Supervisor em ciclo** (LangGraph): planeja → despacha com `Send` → recebe resultados →
   decide `synthesize | replan | escalate | degrade`. Limites `MAX_STEPS` e `TOKEN_BUDGET_PER_RUN`.
 - **Fan-out paralelo** quando a pergunta é composta ("minha máquina não conecta E como funciona
-  a antecipação?") — Knowledge e Support rodam no mesmo super-step; a síntese combina os dois
-  com citação de fontes.
+  a antecipação?") — Knowledge e Support rodam no mesmo super-step; as duas respostas saem numa só,
+  na ordem do plano, com as fontes de ambas. Por padrão (`SYNTHESIS_MODE=join`) isso é feito
+  sem chamada de modelo; `SYNTHESIS_MODE=model` pede ao modelo um texto único.
 - **Checkpointer**: `AsyncPostgresSaver` no mesmo banco; a mesma `thread_id` sobrevive
   reinícios e permite retomada do interrupt.
 
@@ -327,7 +328,8 @@ grounding só vale na resposta final
 ([contrato](specs/001-multi-agent-support/contracts/events.md)). Com o modelo real, em pergunta
 de conhecimento, o primeiro texto apareceu em 4,6 s (mediana de 12 turnos) e a resposta
 verificada em 8,1 s ([docs/limitations.md](docs/limitations.md) §11).
-`CHAT_STREAM_TOKENS=false` desliga. Quando a pergunta de conhecimento já tem uma resposta
+`CHAT_STREAM_TOKENS=false` desliga. Em pergunta composta não há rascunho no padrão: a resposta é
+montada sem modelo e chega pronta. Quando a pergunta de conhecimento já tem uma resposta
 verificada guardada (`ANSWER_CACHE_TTL_SECONDS`, 1 h por padrão; 0 desliga), não há rascunho: a
 resposta chega pronta, depois de passar de novo pelo guardrail de saída. Se a conexão cai no meio, a tela reenvia o mesmo pedido
 com a mesma `Idempotency-Key`: o turno roda uma vez no servidor e a mensagem não duplica
@@ -347,7 +349,7 @@ e o `gpt-4.1-mini` como verificador deixou passar uma resposta que contradiz a f
 | `knowledge` | resposta com citação a partir dos trechos | estruturada (resposta, confiança, itens citados) |
 | `support` | resolve o caso do lojista chamando tools | tool calling (até 4 rodadas), texto final |
 | `escalation` | resumo do caso para o operador | texto |
-| `synthesize` | junta as respostas de vários especialistas | texto |
+| `synthesize` | reescreve as respostas de vários especialistas num texto único; só com `SYNTHESIS_MODE=model` (o padrão `join` as entrega em sequência, sem modelo) | texto |
 | `summarize` | resume conversas longas (memória) | texto |
 | `output_guard` | grounding: a resposta é sustentada pelos trechos? | estruturada |
 | `online_eval` | juiz amostrado (`EVAL_SAMPLE_RATE`): faithfulness e relevância | estruturada |
@@ -462,7 +464,10 @@ pedidos ([load-2026-11-27.txt](docs/reports/data/load-2026-11-27.txt)). Em **202
 já verificadas, começando vazio, **7,6 s (dentro da meta, com pouca folga) e 22,3 s (acima)**,
 0 erros em 649 pedidos. Em **2026-11-29**, com o mesmo código e os lojistas de carga com dados
 de conta, **9,2 s e 21,4 s**, 0 erros em 621 pedidos: o simples não repetiu a meta e as compostas
-que a base responde ficaram em 17,3 s e 18,5 s. O cenário tem perguntas fixas, e 82% a 89% dos
+que a base responde ficaram em 17,3 s e 18,5 s. Na segunda corrida de **2026-11-29**, com a
+resposta composta montada sem chamada de modelo, **6,2 s e 18,2 s**, 0 erros em 785 pedidos: as
+duas compostas que a base responde ficaram em 10,3 s e 11,3 s, e a que termina em atendente
+(21,0 s) mantém o cenário composto acima da meta. O cenário tem perguntas fixas, e 82% a 89% dos
 turnos usaram o cache; o composto segue acima da meta: ver [docs/reports/load-test.md](docs/reports/load-test.md)
 e [docs/limitations.md](docs/limitations.md) §11.
 
@@ -509,10 +514,11 @@ jornada por perfil em [apps/web/PRODUCT.md](apps/web/PRODUCT.md).
   idempotência, fallback de modelo, expurgo/LGPD, streaming SSE, UI web (lojista, operador, admin),
   tracing com Tempo, métricas e dashboards no Grafana, avaliação online, k6, CI com gates
   (lint, tipos, testes, E2E, gitleaks, Trivy).
-- **O que não está entregue ou não atinge a meta**: p95 composto sob carga acima do SLO (21,4 s a
-  22,3 s contra 15 s); p95 simples no limite da meta de 8 s (7,6 s numa corrida, 9,2 s na
-  seguinte, com o cache de respostas verificadas); o verificador de saída troca cerca de um terço
-  das respostas compostas por "não encontrei base" (49 de 136 na corrida de 2026-11-29; as 5
+- **O que não está entregue ou não atinge a meta**: p95 composto sob carga acima do SLO (18,2 s
+  contra 15 s na última corrida: as perguntas compostas que a base responde ficam em 10 a 11 s,
+  e a que termina em atendente, em 21 s, puxa o cenário); p95 simples dentro da meta de 8 s em
+  duas de três corridas (7,6 s, 9,2 s e 6,2 s); o verificador de saída troca parte das respostas
+  compostas por "não encontrei base" (28 de 167 na última corrida, 49 de 136 na anterior; as 5
   trocadas que foram conferidas à mão batiam com os dados da conta),
   e recall@5 de 0,702 no conjunto de calibração (holdout: 0,967) — lista completa em
   [docs/limitations.md](docs/limitations.md).
@@ -704,8 +710,10 @@ docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm tests
 - Latência com o modelo real: com 20 usuários, em 2026-11-28, p95 de 7,6 s (simples, dentro da
   meta de 8 s) e 22,3 s (composto, acima da meta de 15 s) com o cache de respostas de
   conhecimento já verificadas; sem ele, 19,8 s e 21,8 s. Em 2026-11-29, mesmo código, 9,2 s e
-  21,4 s: o simples fica no limite da meta e o composto acima. O ganho vale para perguntas que
-  se repetem (82% a 89% dos turnos do cenário).
+  21,4 s; no mesmo dia, com a resposta composta montada sem chamada de modelo, 6,2 s e 18,2 s.
+  O simples passou em duas de três corridas; o composto segue acima por causa da pergunta que
+  termina em atendente. O ganho do cache vale para perguntas que se repetem (82% a 89% dos
+  turnos do cenário).
 - Respostas do QA independente (2026-11-26), achado por achado:
   [docs/reports/qa-e2e-resposta.md](docs/reports/qa-e2e-resposta.md).
 

@@ -189,6 +189,7 @@ async def test_answer_blocked_by_the_verifier_is_replaced_by_done(
     assert not done["response"].startswith(draft)
 
 
+@pytest.mark.usefixtures("model_synthesis")
 async def test_fanout_streams_the_synthesis_only(
     stream_client: httpx.AsyncClient,
     stream_llm: StreamingFakeLLM,
@@ -211,6 +212,33 @@ async def test_fanout_streams_the_synthesis_only(
     draft = _tokens(events)
     assert draft.startswith("SINTESE: ") and "TEXTO-DO-ESPECIALISTA" not in draft
     assert events[-1][1]["response"].startswith(draft)
+
+
+async def test_fanout_joined_without_a_model_streams_no_draft(
+    stream_client: httpx.AsyncClient,
+    stream_llm: StreamingFakeLLM,
+    db_pool: Pool,
+    auth_headers: dict[str, dict[str, str]],
+) -> None:
+    """Default (SYNTHESIS_MODE=join): no model writes the compound reply, so there is no
+    text to show while it is generated. What each specialist generates still never leaves
+    as a draft; `done` brings both answers, already verified."""
+    await apply_seed(db_pool, date(2026, 10, 13))
+    specialist = "TEXTO-DO-ESPECIALISTA " * 12
+    stream_llm.script(
+        input_guard=[SAFE],
+        supervisor=[make_plan("knowledge", "support", query=QUESTION)],
+        knowledge_rewrite=[rewrite()],
+        knowledge=[answer(specialist + "[1].", 0.9, (1,))],
+        support=[tool_calls(("diagnose_terminal", {})), reply(specialist)],
+        output_guard=[GROUNDED],
+    )
+    events = await _ask(stream_client, auth_headers["cliente1988"])
+    assert not [name for name, _ in events if name in ("token", "token_reset")]
+    done = events[-1][1]
+    assert done["guardrails"]["output"] == "pass"
+    assert done["response"].count("TEXTO-DO-ESPECIALISTA") == 24
+    assert "synthesize" not in [role for role, _ in stream_llm.calls]
 
 
 async def test_support_answer_streams_after_its_tool_calls(

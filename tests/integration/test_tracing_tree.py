@@ -33,6 +33,7 @@ from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
+from app.core.config import get_settings
 from app.db.migrate import apply_seed
 from app.db.pool import Pool
 from tests.fakes import FakeLLM
@@ -115,13 +116,17 @@ class Tree:
         assert self.named(child), f"span {child!r} ausente"
 
 
+@pytest.mark.parametrize("synthesis_mode", ["model", "join"])
 async def test_compound_question_produces_full_span_tree(
     client: httpx.AsyncClient,
     fake_llm: FakeLLM,
     db_pool: Pool,
     spans: InMemorySpanExporter,
     auth_headers: dict[str, dict[str, str]],
+    synthesis_mode: str,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.setattr(get_settings(), "synthesis_mode", synthesis_mode)
     await apply_seed(db_pool, date(2026, 10, 13))
     await seed_kb(db_pool)
     fake_llm.script(
@@ -174,7 +179,10 @@ async def test_compound_question_produces_full_span_tree(
     tree.assert_child("llm.knowledge", "knowledge")
     tree.assert_child("llm.support", "support")
     assert len(tree.named("llm.support")) == 2, "tool round + resposta"
-    tree.assert_child("llm.synthesize", "synthesize")
+    if synthesis_mode == "model":
+        tree.assert_child("llm.synthesize", "synthesize")
+    else:  # the default joins the answers: the node runs, with no model call under it
+        assert not tree.named("llm.synthesize")
     tree.assert_child("llm.output_guard", "output_guardrail")
 
     # Tools (via call_tool) e retrieval.

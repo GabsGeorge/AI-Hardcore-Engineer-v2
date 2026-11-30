@@ -20,7 +20,10 @@ encontrei base" ou encaminhada a um atendente). Se o fluxo cair sem `done`, o ra
 descartado. Regras do servidor (`src/app/api/token_stream.py`):
 
 - só o texto que o lojista vai ler: com um especialista no plano, a resposta dele; com vários, só
-  a síntese. Classificador, planejador, reescrita da busca e verificador nunca aparecem;
+  a síntese, quando é o modelo que a escreve (`SYNTHESIS_MODE=model`). No padrão
+  (`SYNTHESIS_MODE=join`) a resposta composta é montada sem chamada de modelo, então não há
+  rascunho: ela chega inteira, já verificada, no `done`. Classificador, planejador, reescrita da
+  busca e verificador nunca aparecem;
 - a máscara de PII é aplicada ao texto acumulado antes de cada envio, e os últimos 32 caracteres
   e a palavra em curso ficam retidos, para um documento, cartão, telefone ou e-mail nunca sair em
   pedaços antes de a máscara vê-lo inteiro;

@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from app.core.config import get_settings
 from app.core.llm import get_model
 from app.core.prompts import load_prompt
-from app.graph.state import AgentState, current_results
+from app.graph.state import AgentResult, AgentState, current_results
 
 DEGRADED = {
     "pt": "Não consegui concluir sua solicitação com segurança agora. Tente reformular a "
@@ -91,6 +91,21 @@ def _reply(text: str, node: str, tokens: int = 0) -> dict[str, Any]:
     }
 
 
+def join_answers(state: AgentState, answers: list[AgentResult]) -> str:
+    """One reply out of several specialists' answers, with no model call: each answer as its
+    specialist wrote it, in the order the plan lists the subtasks (the order of the question).
+
+    Nothing is rewritten, so the reply carries exactly the facts, citation markers and wording
+    the specialists produced. An answer whose subtask is not in the plan in force (a specialist
+    the replan did not run again) keeps its place before the others."""
+    order = {
+        str(subtask.get("id")): index
+        for index, subtask in enumerate((state.get("plan") or {}).get("subtasks") or [])
+    }
+    ranked = sorted(answers, key=lambda r: order.get(r["subtask_id"], -1))
+    return "\n\n".join(r["answer"].strip() for r in ranked)
+
+
 async def synthesize(state: AgentState) -> dict[str, Any]:
     language = _language(state)
     answers = [r for r in current_results(state) if not r["error"] and r["answer"]]
@@ -98,9 +113,11 @@ async def synthesize(state: AgentState) -> dict[str, Any]:
         return _reply(DEGRADED.get(language, DEGRADED["en"]), "synthesize")
     if len(answers) == 1:
         return _reply(answers[0]["answer"], "synthesize")
-    if state.get("tokens_used", 0) >= get_settings().token_budget_per_run:
-        # Over budget: no model call; the answers are joined as they are (REQ-ORC-04).
-        return _reply("\n\n".join(r["answer"] for r in answers), "synthesize")
+    settings = get_settings()
+    # Over budget there is never a model call, whatever the mode (REQ-ORC-04).
+    over_budget = state.get("tokens_used", 0) >= settings.token_budget_per_run
+    if settings.synthesis_mode == "join" or over_budget:
+        return _reply(join_answers(state, answers), "synthesize")
     question = next(
         (str(m.content) for m in reversed(state["messages"]) if isinstance(m, HumanMessage)), ""
     )
