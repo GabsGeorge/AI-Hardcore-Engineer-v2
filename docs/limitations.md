@@ -258,6 +258,7 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   | **2026-11-28, + cache de respostas verificadas (começando vazio)** | **7,6 s** | **22,3 s** | **5,3 s** | **649** | 0 |
   | 2026-11-29, mesmo código, lojistas de carga com dados de conta | 9,2 s | 21,4 s | 5,8 s | 621 | 0 |
   | **2026-11-29, + resposta composta sem chamada de modelo** | **6,2 s** | **18,2 s** | **4,8 s** | **785** | 0 |
+  | 2026-11-30, + parte respondida no encaminhamento, segunda rodada só do que falhou | 5,7 s | 18,0 s | 4,9 s | 758 | 0 |
 
   Saídas em [reports/data/load-2026-11-26.txt](reports/data/load-2026-11-26.txt),
   [load-2026-11-26-pool30.txt](reports/data/load-2026-11-26-pool30.txt) e
@@ -376,6 +377,25 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   "Composta" da tabela acima e o trade-off abaixo valem para `SYNTHESIS_MODE=model`). O
   cenário composto segue acima dos 15 s (18,2 s) por causa da pergunta da taxa de
   antecipação, que passa por duas rodadas de especialistas antes de ir para um atendente.
+- **Parte respondida no encaminhamento (2026-11-30)**: num turno composto em que uma parte
+  passa e a outra fica abaixo de `CONFIDENCE_REPLAN` depois das duas tentativas, o lojista
+  recebia só o aviso de encaminhamento (3 de 3 turnos reais, 17,6 a 19,0 s). Três correções,
+  sem mexer em limiar nem guardrail ([load-test.md](reports/load-test.md)): (1) a parte que
+  passou é mostrada, depois do mesmo guardrail de saída, com o aviso que cita a pergunta
+  encaminhada (`src/app/graph/partial.py`); (2) a segunda rodada não chama de novo o
+  especialista que já passou e recebeu a mesma pergunta (`settled_agents`); (3) "hoje" é o
+  dia em America/Sao_Paulo, não o do servidor em UTC (`src/app/core/clock.py`): das 21 h à
+  meia-noite "ontem" apontava para o dia errado. **Medido sob carga**: 70 de 70 turnos
+  encaminhados com a resposta da venda, nenhuma resposta degradada (13 de 67 antes), até
+  17,3 mil tokens por turno. **O que não mudou**: o tempo (17,0 s de mediana, 19,1 s de p95
+  nessa pergunta; cenário composto em 18,0 s). Os especialistas rodam em paralelo e a perna
+  longa da segunda rodada é a de conhecimento. **Limites assumidos**: a parte mostrada é
+  texto dos especialistas sem reescrita; o campo `confidence` do turno continua sendo o do
+  resultado mais fraco (0,4), e `sources` lista só as páginas da parte mostrada; se o
+  verificador recusa a parte, o lojista recebe o aviso simples e `guardrails.output` vem
+  `blocked`. A comparação de "mesma pergunta" entre rodadas é por palavras (caixa e
+  pontuação ignoradas): se o planejador reescreve a pergunta, o especialista roda de novo,
+  como antes.
 - **O trade-off do rascunho, visto na prática** (mesmas duas rodadas, 46 turnos): em 3 de 6
   turnos da pergunta composta "Minha máquina não conecta e como funciona a antecipação?" o
   verificador de saída bloqueou a síntese, e o lojista leu de 600 a 900 caracteres de rascunho
@@ -394,8 +414,9 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   especialistas de novo), que puxa o p95 composto. O suporte respondeu "não encontrei vendas
   registradas para ontem" porque a base de demonstração foi semeada em 2026-11-27 e hoje é
   2026-11-28 (o seed só roda no job `ingest`, que `up --no-deps api` não refaz): resposta
-  correta para os dados. Evolução possível: replanejar só a subtarefa fraca, guardando a que já
-  passou.
+  correta para os dados. **Feito em 2026-11-30**: a segunda rodada roda só a subtarefa fraca
+  e guarda a que já passou, e a parte respondida é entregue junto do encaminhamento (item
+  "Parte respondida no encaminhamento" acima).
 
 ## 12. `X-Real-IP` confiável só atrás do nginx
 
@@ -466,6 +487,16 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   O verificador não foi mudado nesta rodada: qualquer troca de apresentação mexe nos dois lados
   ao mesmo tempo e precisa de decisão. A checagem por afirmação da evolução acima é o caminho
   que ataca os dois.
+- **2026-11-30, resposta de conhecimento pelo especialista de conta sem checagem de fontes**
+  ([outcomes-2026-11-30-partial.json](reports/data/outcomes-2026-11-30-partial.json)): em 2
+  de 72 turnos de "Quando cai a venda de ontem e qual é a taxa de antecipação?" o planejador
+  mandou as duas subtarefas para o `support`, que buscou na base (`search_knowledge_base`,
+  REQ-SUP-04) e respondeu sobre a taxa com confiança 1,0 (a confiança dele vem do sucesso
+  das ferramentas). O grounding só roda quando há resultado do `knowledge` com fontes, então
+  essa resposta saiu sem a checagem e sem lista de fontes. As duas respostas lidas não
+  inventam valor, mas o caminho não é verificado. Não corrigido. **Evolução**: tratar como
+  conhecimento (checagem de grounding e fontes) toda resposta do `support` que usou
+  `search_knowledge_base`.
 - **Evidência**: [reports/qa-e2e-resposta.md](reports/qa-e2e-resposta.md).
 
 ---

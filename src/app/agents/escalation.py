@@ -41,22 +41,21 @@ _EXPIRED = {
 
 async def _summarise(state: AgentState, language: str) -> str:
     """One LLM call max; a model failure falls back to the merchant's last question."""
+    # The last message of the merchant, not the last of the thread: when part of the turn was
+    # answered before the handoff (app/graph/partial.py), the thread ends with that answer.
+    last = next(
+        (m for m in reversed(state.get("messages") or []) if isinstance(m, HumanMessage)), None
+    )
     try:
         reply = await get_model("escalation").ainvoke(
             [
                 SystemMessage(content=load_prompt("escalation").replace("{language}", language)),
                 HumanMessage(
-                    content=f"Last merchant question:\n{state['messages'][-1].content}"
-                    if state.get("messages")
-                    else ""
+                    content=f"Last merchant question:\n{last.content}" if last is not None else ""
                 ),
             ]
         )
     except Exception:
-        last = next(
-            (m for m in reversed(state.get("messages") or []) if isinstance(m, HumanMessage)),
-            None,
-        )
         return str(getattr(last, "content", "")).strip() or "no question provided"
     return str(getattr(reply, "content", "")).strip() or "no summary"
 

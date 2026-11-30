@@ -120,8 +120,9 @@ mesmo princípio com `tests/e2e_llm.py`, montado só pelo `docker-compose.test.y
 - rota simples e terminação de todos os caminhos: `test_graph_paths.py`, `test_graph_topology.py`;
 - fan-out Knowledge + Support no mesmo super-step: `test_graph_parallel.py`;
 - replanejamento abaixo de `CONFIDENCE_REPLAN` e escalada abaixo de `CONFIDENCE_ESCALATE_HARD`:
-  `test_graph_replan.py`;
+  `test_graph_replan.py`; segunda rodada só do que não passou: `test_graph_replan_narrow.py`;
 - `MAX_STEPS` e orçamento de tokens: `test_graph_budget.py`;
+- parte respondida entregue quando o resto vai para atendente: `test_handoff_partial_answer.py`;
 - `interrupt()` + `Command(resume=...)` com a identidade do dono: `test_hitl.py`,
   `test_graph_escalation_route.py`, `test_handoff_reply_ui.py`;
 - árvore de spans de uma pergunta composta: `test_tracing_tree.py`.
@@ -467,7 +468,10 @@ de conta, **9,2 s e 21,4 s**, 0 erros em 621 pedidos: o simples não repetiu a m
 que a base responde ficaram em 17,3 s e 18,5 s. Na segunda corrida de **2026-11-29**, com a
 resposta composta montada sem chamada de modelo, **6,2 s e 18,2 s**, 0 erros em 785 pedidos: as
 duas compostas que a base responde ficaram em 10,3 s e 11,3 s, e a que termina em atendente
-(21,0 s) mantém o cenário composto acima da meta. O cenário tem perguntas fixas, e 82% a 89% dos
+(21,0 s) mantém o cenário composto acima da meta. Em **2026-11-30**, com a parte respondida
+entregue junto do encaminhamento e a segunda rodada só do que falhou, **5,7 s e 18,0 s**, 0 erros
+em 758 pedidos: nos 70 turnos encaminhados o lojista recebeu a resposta da venda, e o tempo
+dessa pergunta não caiu (19,1 s). O cenário tem perguntas fixas, e 82% a 89% dos
 turnos usaram o cache; o composto segue acima da meta: ver [docs/reports/load-test.md](docs/reports/load-test.md)
 e [docs/limitations.md](docs/limitations.md) §11.
 
@@ -514,12 +518,15 @@ jornada por perfil em [apps/web/PRODUCT.md](apps/web/PRODUCT.md).
   idempotência, fallback de modelo, expurgo/LGPD, streaming SSE, UI web (lojista, operador, admin),
   tracing com Tempo, métricas e dashboards no Grafana, avaliação online, k6, CI com gates
   (lint, tipos, testes, E2E, gitleaks, Trivy).
-- **O que não está entregue ou não atinge a meta**: p95 composto sob carga acima do SLO (18,2 s
+- **O que não está entregue ou não atinge a meta**: p95 composto sob carga acima do SLO (18,0 s
   contra 15 s na última corrida: as perguntas compostas que a base responde ficam em 10 a 11 s,
-  e a que termina em atendente, em 21 s, puxa o cenário); p95 simples dentro da meta de 8 s em
-  duas de três corridas (7,6 s, 9,2 s e 6,2 s); o verificador de saída troca parte das respostas
-  compostas por "não encontrei base" (28 de 167 na última corrida, 49 de 136 na anterior; as 5
-  trocadas que foram conferidas à mão batiam com os dados da conta),
+  e a que termina em atendente, em 19 s, puxa o cenário; nela o lojista já recebe a parte
+  respondida, mas as duas tentativas continuam); p95 simples dentro da meta de 8 s em três de
+  quatro corridas (7,6 s, 9,2 s, 6,2 s e 5,7 s); o verificador de saída troca parte das respostas
+  compostas por "não encontrei base" (32 de 164 na última corrida, 28 de 167 e 49 de 136 nas
+  anteriores; as 5 trocadas que foram conferidas à mão batiam com os dados da conta); uma
+  resposta de conhecimento dada pelo especialista de conta sai sem checagem de fontes (2 de 72
+  turnos de uma pergunta na última corrida),
   e recall@5 de 0,702 no conjunto de calibração (holdout: 0,967) — lista completa em
   [docs/limitations.md](docs/limitations.md).
 
@@ -710,9 +717,9 @@ docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm tests
 - Latência com o modelo real: com 20 usuários, em 2026-11-28, p95 de 7,6 s (simples, dentro da
   meta de 8 s) e 22,3 s (composto, acima da meta de 15 s) com o cache de respostas de
   conhecimento já verificadas; sem ele, 19,8 s e 21,8 s. Em 2026-11-29, mesmo código, 9,2 s e
-  21,4 s; no mesmo dia, com a resposta composta montada sem chamada de modelo, 6,2 s e 18,2 s.
-  O simples passou em duas de três corridas; o composto segue acima por causa da pergunta que
-  termina em atendente. O ganho do cache vale para perguntas que se repetem (82% a 89% dos
+  21,4 s; no mesmo dia, com a resposta composta montada sem chamada de modelo, 6,2 s e 18,2 s;
+  em 2026-11-30, 5,7 s e 18,0 s. O simples passou em três de quatro corridas; o composto segue
+  acima por causa da pergunta que termina em atendente. O ganho do cache vale para perguntas que se repetem (82% a 89% dos
   turnos do cenário).
 - Respostas do QA independente (2026-11-26), achado por achado:
   [docs/reports/qa-e2e-resposta.md](docs/reports/qa-e2e-resposta.md).

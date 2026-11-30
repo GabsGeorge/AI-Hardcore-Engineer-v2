@@ -255,7 +255,10 @@ components:
           description: >-
             The reply. When the turn stops at a pending handoff (handoff.status = awaiting_human)
             there is no synthesized reply; the API returns a short notice in the conversation
-            language instead of an empty string.
+            language instead of an empty string. When part of a compound turn was answered at or
+            above the confidence bar and only the rest was escalated, the reply is that part
+            (checked by the output guardrail) followed by a notice naming what was passed to the
+            operator; `sources` then lists only the pages of the part shown.
         conversation_id: { type: string, format: uuid }
         route:
           type: array

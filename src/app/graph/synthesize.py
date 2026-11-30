@@ -97,12 +97,14 @@ def join_answers(state: AgentState, answers: list[AgentResult]) -> str:
 
     Nothing is rewritten, so the reply carries exactly the facts, citation markers and wording
     the specialists produced. An answer whose subtask is not in the plan in force (a specialist
-    the replan did not run again) keeps its place before the others."""
-    order = {
-        str(subtask.get("id")): index
-        for index, subtask in enumerate((state.get("plan") or {}).get("subtasks") or [])
-    }
-    ranked = sorted(answers, key=lambda r: order.get(r["subtask_id"], -1))
+    the replan did not run again) takes the place the plan gives that specialist, or comes before
+    the others when the plan does not name it."""
+    order: dict[str, int] = {}
+    by_agent: dict[str, int] = {}
+    for index, subtask in enumerate((state.get("plan") or {}).get("subtasks") or []):
+        order[str(subtask.get("id"))] = index
+        by_agent.setdefault(str(subtask.get("agent")), index)
+    ranked = sorted(answers, key=lambda r: order.get(r["subtask_id"], by_agent.get(r["agent"], -1)))
     return "\n\n".join(r["answer"].strip() for r in ranked)
 
 

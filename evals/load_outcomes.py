@@ -2,8 +2,9 @@
 
 k6 reports latency only. This reads the conversations a load run left in the database (users
 `k6user01`..`k6user20`) and counts, per question, how many turns were answered with sources,
-replaced by the output verifier, sent to a human or degraded, and how many needed a replan or
-used a cached knowledge answer. Runs INSIDE the api container; calls no model.
+replaced by the output verifier, sent to a human (and, of those, how many showed the part of
+the turn that had been answered) or degraded, and how many needed a replan or used a cached
+knowledge answer. Runs INSIDE the api container; calls no model.
 
     podman cp evals/load_outcomes.py ai-hardcore-engineer-v2-api-1:/tmp/load_outcomes.py
     podman exec ai-hardcore-engineer-v2-api-1 python /tmp/load_outcomes.py \
@@ -66,7 +67,11 @@ async def main(since: datetime, until: datetime) -> None:
                 continue
             counts = per[str(human.content)]
             counts["turns"] += 1
-            counts[outcome(state, any(t.interrupts for t in snap.tasks))] += 1
+            ended = outcome(state, any(t.interrupts for t in snap.tasks))
+            counts[ended] += 1
+            if ended == "handoff" and state.get("final_response"):
+                # The part of the turn that passed was shown with the handoff notice.
+                counts["handoff_with_answer"] += 1
             if state.get("attempts"):
                 counts["replanned"] += 1
             if any(r.get("cached") for r in current_results(state)):
