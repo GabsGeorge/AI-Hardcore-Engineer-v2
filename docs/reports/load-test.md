@@ -134,8 +134,9 @@ parênteses, a corrida anterior:
   só faz a checagem de grounding quando há resultado do especialista de conhecimento com
   fontes, então essa resposta passou sem ela e sem lista de fontes. O texto das duas não
   inventa valor (diz que a taxa é uma cobrança da antecipação e aponta a página da Getnet), mas
-  o caminho não é verificado. É anterior a esta mudança e não foi corrigido aqui
-  (limitations §14).
+  o caminho não era verificado. É anterior a esta mudança; foi corrigido em seguida, no mesmo
+  dia: a resposta do especialista de conta que buscou na base passa pela checagem de
+  grounding e lista as páginas (limitations §14, com a medição).
 - **O fuso não foi observado com o modelo real**: a janela das 21 h à meia-noite já tinha
   passado quando a correção ficou pronta. Está coberto por teste com relógio fixo
   (`tests/unit/test_merchant_clock.py`).

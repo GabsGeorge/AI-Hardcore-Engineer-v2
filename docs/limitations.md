@@ -487,16 +487,32 @@ contrato não documentava os 422 que a API devolve para corpo inválido.
   O verificador não foi mudado nesta rodada: qualquer troca de apresentação mexe nos dois lados
   ao mesmo tempo e precisa de decisão. A checagem por afirmação da evolução acima é o caminho
   que ataca os dois.
-- **2026-11-30, resposta de conhecimento pelo especialista de conta sem checagem de fontes**
+- **2026-11-30, resposta de conhecimento pelo especialista de conta: achado e correção**
   ([outcomes-2026-11-30-partial.json](reports/data/outcomes-2026-11-30-partial.json)): em 2
   de 72 turnos de "Quando cai a venda de ontem e qual é a taxa de antecipação?" o planejador
   mandou as duas subtarefas para o `support`, que buscou na base (`search_knowledge_base`,
   REQ-SUP-04) e respondeu sobre a taxa com confiança 1,0 (a confiança dele vem do sucesso
-  das ferramentas). O grounding só roda quando há resultado do `knowledge` com fontes, então
-  essa resposta saiu sem a checagem e sem lista de fontes. As duas respostas lidas não
-  inventam valor, mas o caminho não é verificado. Não corrigido. **Evolução**: tratar como
-  conhecimento (checagem de grounding e fontes) toda resposta do `support` que usou
-  `search_knowledge_base`.
+  das ferramentas). O grounding só rodava quando havia resultado do `knowledge` com fontes,
+  então essa resposta saiu sem a checagem e sem lista de fontes. **Corrigido no mesmo dia**:
+  os trechos que o `support` lê na base entram no resultado como trechos (antes iam como
+  "dados da conta"), com as páginas em `sources`, e o guardrail de saída faz a checagem de
+  grounding sempre que o `support` fez uma busca na base que funcionou, mesmo sem trecho
+  encontrado (`read_knowledge_base` em `src/app/guardrails/output.py`;
+  `tests/integration/test_support_kb_grounding.py`). O prompt e o critério do verificador não
+  mudaram. **Medido com o modelo real** (`evals/support_kb_probe.py`,
+  [support-kb-grounding-2026-11-30.json](reports/data/support-kb-grounding-2026-11-30.json)):
+  a pergunta da taxa direto ao `support`, 6 vezes: buscou na base nas 6, com fontes nas 6;
+  com "A taxa de antecipação é de 1,99% ao mês." acrescentada, a resposta foi barrada nas 6
+  (antes não havia checagem); como escrita, passou em 4 e foi trocada em 2. As duas trocadas
+  são texto genérico sem valor, quase igual ao das que passaram: é a variação do verificador
+  descrita acima (numa delas ele alegou que a resposta não traz o valor pedido). **O que
+  sobra**: (1) a confiança do `support` continua vindo só do sucesso das ferramentas (1,0);
+  a mesma pergunta, quando vai ao `knowledge`, recebe 0,4 e é encaminhada, então o desfecho
+  ainda depende de para qual especialista o planejador manda. (2) Uma resposta do `support`
+  que não buscou na base continua sem checagem de grounding: em "Minha máquina não conecta."
+  (6 de 6 sem busca) a mesma frase inventada acrescentada passou nas 6. Checar toda resposta
+  de conta custaria uma chamada a mais por turno e traria os falsos positivos do verificador
+  sobre dados da conta medidos em 2026-11-28; não foi feito.
 - **Evidência**: [reports/qa-e2e-resposta.md](reports/qa-e2e-resposta.md).
 
 ---

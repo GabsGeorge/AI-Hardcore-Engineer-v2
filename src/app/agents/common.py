@@ -16,6 +16,7 @@ from app.observability.tracing import span
 from app.tools.interfaces import ALLOWLIST, TIMEOUT_SECONDS, TOOL_INPUTS
 
 ToolImpl = Callable[[Any, RunnableConfig], Awaitable[Any]]
+KB_SEARCH = "search_knowledge_base"  # the one tool both specialists may call
 
 
 async def _audit(config: RunnableConfig, action: str, tool: str, outcome: str) -> None:

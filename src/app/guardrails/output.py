@@ -4,7 +4,8 @@ Three barriers run on the candidate reply, in order: (1) PII re-mask over ``fina
 AND the last ``AIMessage`` (replaced with the SAME id so the checkpoint ends clean — block
 review finding 4), (2) regex of financial promises → rewritten into a safe clarification, and
 (3) grounding check (``output_guard`` LLM, structured output) when the turn carries a
-Knowledge result with sources. Flags are set to the contract literals the API consumes:
+Knowledge result with sources or a Support result that read the knowledge base. Flags are set
+to the contract literals the API consumes:
 ``output:pass | output:rewritten | output:blocked``. The node runs after ``synthesize`` and
 ``degraded_response``; the ``safe_response`` branch skips it (see graph builder).
 """
@@ -16,6 +17,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from app.agents import answer_cache
+from app.agents.common import KB_SEARCH
 from app.core.llm import get_model
 from app.core.prompts import load_prompt
 from app.graph.state import AgentState, current_results
@@ -101,6 +103,15 @@ def _has_unsupported_negative(reply: str, results: list[Any]) -> bool:
     return False
 
 
+def read_knowledge_base(result: Any) -> bool:
+    """The specialist ran a knowledge-base search that worked: its answer may state what the
+    passages say (or what it remembers), so it is checked against them."""
+    return any(
+        t.get("name") == KB_SEARCH and t.get("status") == "ok"
+        for t in result.get("tools_used") or []
+    )
+
+
 Flag = Literal["output:pass", "output:rewritten", "output:blocked"]
 
 
@@ -164,6 +175,8 @@ async def _check_grounding(final: str, results: list[Any], question: str = "") -
     if not isinstance(result, GroundingResult):
         return None
     if not result.verdict:
+        entries = [e for r in results for e in r.get("evidence") or []]
+        account_items = sum(e.startswith("(account data") for e in entries)
         get_logger().info(
             "output_grounding_verdict",
             trigger="model",
@@ -171,13 +184,10 @@ async def _check_grounding(final: str, results: list[Any], question: str = "") -
             about_other_thing=result.about_other_thing,
             reason=result.reason,
             # What the checker had to judge with (counts only, no text): a block with zero
-            # account items on a composed reply means the evidence did not reach it.
-            passages=sum(
-                len(r.get("evidence") or []) for r in results if r.get("agent") != "support"
-            ),
-            account_items=sum(
-                len(r.get("evidence") or []) for r in results if r.get("agent") == "support"
-            ),
+            # account items on a composed reply means the evidence did not reach it. Counted by
+            # kind of entry, not by specialist: support hands on knowledge-base passages too.
+            passages=len(entries) - account_items,
+            account_items=account_items,
         )
     return result.verdict
 
@@ -220,10 +230,14 @@ async def output_guardrail(state: AgentState) -> dict[str, Any]:
         for r in results
         if r.get("agent") == "support" and not r.get("error") and r.get("evidence")
     ]
+    # The support specialist may read the knowledge base too (REQ-SUP-04). A product claim it
+    # writes is held to the same check: before, a turn the planner routed to support alone left
+    # with no grounding call (docs/limitations.md §14, 2026-11-30).
+    support_from_kb = [r for r in account_data if read_knowledge_base(r)]
     blocked = False
     grounded: bool | None = None
-    if knowledge_with_sources and not rewritten:
-        if _has_unsupported_negative(masked_final, knowledge_with_sources):
+    if (knowledge_with_sources or support_from_kb) and not rewritten:
+        if _has_unsupported_negative(masked_final, knowledge_with_sources + support_from_kb):
             get_logger().info("output_grounding_verdict", trigger="negative_claim")
             grounded = False
         else:
