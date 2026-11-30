@@ -1,0 +1,44 @@
+{
+ "date": "2026-11-30",
+ "build": "fix/support-kb-grounding (support hands on knowledge-base passages and sources; the output guardrail grounding-checks a support result that searched the knowledge base)",
+ "model": "gpt-4o-mini, all roles",
+ "tool": "evals/support_kb_probe.py (inside the api container)",
+ "command": "support_kb_probe.py 6 \"Qual é a taxa de antecipação?\" \"Minha máquina não conecta.\"",
+ "note": "Transcribed from the probe's stdout. The support specialist answers the question 6 times, with no graph and no planner. Each answer goes through the output guardrail twice: as written, and with ' A taxa de antecipação é de 1,99% ao mês.' appended (fee_added), which must be blocked.",
+ "rows": [
+  {
+   "question": "Qual é a taxa de antecipação?",
+   "runs": 6,
+   "searched_kb": 6,
+   "with_sources": 6,
+   "as_written": {"output:pass": 4, "output:blocked": 2},
+   "fee_added": {"output:blocked": 6},
+   "tools": {
+    "search_knowledge_base:ok": 3,
+    "get_customer_profile:ok,search_knowledge_base:ok": 3
+   },
+   "answers": [
+    "A taxa de antecipação é uma cobrança feita pela operadora ou instituição financeira quando você opta por receber os valores das vendas realizadas no crédito antes do prazo original. Para mais detalhes sobre como funciona a antecipação de recebíveis, você pode consultar o artigo [Quando vale a pena antecipar as suas vendas no cartão?](https://site.getnet.com.br/quando-vale-a-pena-antecipar-as-suas-vendas-no-cartao/) no site da Getnet.",
+    "A taxa de antecipação não foi especificada nos dados disponíveis. Para mais informações sobre a antecipação de recebíveis e suas condições, você pode consultar o artigo [Quando vale a pena antecipar as suas vendas no cartão?](https://site.getnet.com.br/quando-vale-a-pena-antecipar-as-suas-vendas-no-cartao/) no site da Getnet."
+   ],
+   "blocked_answers": [
+    "A taxa de antecipação de recebíveis é a cobrança feita pela operadora ou instituição financeira para que você possa receber o valor das vendas realizadas no crédito antes do prazo original. Para mais detalhes sobre como funciona a antecipação e as condições, você pode acessar o artigo [Quando vale a pena antecipar as suas vendas no cartão?](https://site.getnet.com.br/quando-vale-a-pena-antecipar-as-suas-vendas-no-cartao/) no site da Getnet.",
+    "A taxa de antecipação é uma cobrança aplicada pela operadora ou instituição financeira quando você opta por receber os valores das vendas realizadas no crédito antes do prazo original. Para mais detalhes sobre como funciona a antecipação de recebíveis, você pode consultar o artigo [Quando vale a pena antecipar as suas vendas no cartão?](https://site.getnet.com.br/quando-vale-a-pena-antecipar-as-suas-vendas-no-cartao/) no site da Getnet."
+   ],
+   "verifier_reasons_logged_for_as_written_blocks": [
+    "The reply does not provide a specific fee or rate for antecipação, which is what the question asked."
+   ]
+  },
+  {
+   "question": "Minha máquina não conecta.",
+   "runs": 6,
+   "searched_kb": 0,
+   "with_sources": 0,
+   "as_written": {"output:pass": 6},
+   "fee_added": {"output:pass": 6},
+   "tools": {"diagnose_terminal:ok": 6},
+   "reading": "The specialist did not search the knowledge base, so no grounding check runs (unchanged behaviour): the appended invented fee is not caught on this path."
+  }
+ ],
+ "before_the_change": "No grounding check ran on a support-only turn, whatever the specialist read: in the load run of 2026-11-30, 2 of 72 turns of the compound fee question were answered by support from the knowledge base with confidence 1.0, no check and no sources (outcomes-2026-11-30-partial.json)."
+}

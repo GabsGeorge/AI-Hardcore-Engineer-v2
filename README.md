@@ -524,9 +524,9 @@ jornada por perfil em [apps/web/PRODUCT.md](apps/web/PRODUCT.md).
   respondida, mas as duas tentativas continuam); p95 simples dentro da meta de 8 s em três de
   quatro corridas (7,6 s, 9,2 s, 6,2 s e 5,7 s); o verificador de saída troca parte das respostas
   compostas por "não encontrei base" (32 de 164 na última corrida, 28 de 167 e 49 de 136 nas
-  anteriores; as 5 trocadas que foram conferidas à mão batiam com os dados da conta); uma
-  resposta de conhecimento dada pelo especialista de conta sai sem checagem de fontes (2 de 72
-  turnos de uma pergunta na última corrida),
+  anteriores; as 5 trocadas que foram conferidas à mão batiam com os dados da conta); a
+  resposta do especialista de conta só passa pela checagem de fontes quando ele buscou na
+  base (corrigido em 2026-11-30 para esse caso; sem a busca não há checagem),
   e recall@5 de 0,702 no conjunto de calibração (holdout: 0,967) — lista completa em
   [docs/limitations.md](docs/limitations.md).
 
